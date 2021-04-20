@@ -1,0 +1,33 @@
+﻿<telerik:RadWindow x:Class="DFSSvr.VideoViewerWin"
+                   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                   xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                   xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                   xmlns:local="clr-namespace:DFSSvr"
+                   xmlns:telerik="http://schemas.telerik.com/2008/xaml/presentation"
+                   xmlns:conv="clr-namespace:DFSSvr.Converter"
+                   mc:Ignorable="d"
+                   Style="{StaticResource RadWindowStyle}"
+                   WindowStartupLocation="CenterScreen" 
+                   Width="720" Height="480" 
+                   Header="[ 영상 확인 ]">
+    <Grid>
+        <telerik:RadContextMenu.ContextMenu>
+        <telerik:RadContextMenu Background="#FF3497D9" IconColumnWidth="0">
+            <telerik:RadMenuItem Name="ctxMenuCamDisconnect"  Background="#FF3497D9" Header="Disconnect"/>
+            <telerik:RadMenuItem Name="ctxMenuPing"  Background="#FF3497D9" Header="Ping Test"/>
+        </telerik:RadContextMenu>
+        </telerik:RadContextMenu.ContextMenu>
+
+        <Border CornerRadius="1" Background="Black" BorderBrush="Gray" BorderThickness="2">
+            <Grid x:Name="grdMain">
+                <Image Source="{Binding Path=VideoImage}" Stretch="Fill"/>
+                <Image x:Name="connState" Source="{Binding ConnectImg}" VerticalAlignment="Top" HorizontalAlignment="Left" Width="25" Height="25" Stretch="Fill" Margin="5"/>
+                <TextBlock Text="{Binding CameraName}" FontSize="15" VerticalAlignment="Top" Height="28" Foreground="#FFDCA226" FontWeight="Bold" Margin="40,5, 30, 0" />
+                <TextBlock Text="{Binding ConnectString}" FontSize="12" VerticalAlignment="Top" Height="28" Foreground="#FFDCA226" FontWeight="Bold" HorizontalAlignment="Right" Width="auto"
+                           TextAlignment="Right" Margin="0, 5, 5, 0"/>
+                <!--<Image Source="{Binding LogoImage}" Width="150" Height="150" VerticalAlignment="Center" HorizontalAlignment="Center"/>-->
+            </Grid>
+        </Border>
+    </Grid>
+</telerik:RadWindow>

@@ -1,0 +1,117 @@
+﻿using DFSSvr.Web;
+using log4net;
+using Newtonsoft.Json.Linq;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Net;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace DFSSvr.Model
+{
+    public class LEDInfo : DeviceInfo
+    {
+        private readonly ILog log = LogManager.GetLogger(typeof(LEDInfo));
+        
+
+        public override String MakeUpdateStatusQuery()
+        {
+            String strQuery = $"UPDATE tb_device_info " +
+                $"SET device_con_status_cd='{GetStatus()}', " +
+                $"mod_date_time='{DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")}', " +
+                $"device_disp_status='표출중' " +
+                $"WHERE device_id={DBIdx}";
+
+            return strQuery;
+        }
+
+        public String MakeJsonData(DetectCarInfo carInfo)
+        {
+            JObject root = new JObject();
+
+            
+            if (DevType == "020")
+            {
+                // Full Color LED ( 차량이미지 표시용)
+                Byte[] imgData = File.ReadAllBytes(carInfo.BackImagePath);
+                String strEncode = Convert.ToBase64String(imgData);
+                JObject obj = new JObject();
+
+                //String strCarNum = Encoding.GetEncoding("euc-kr").GetString(Encoding.GetEncoding("euc-kr").GetBytes(carInfo.LPRCarNum));
+                String strTmpCarNum = carInfo.LPRCarNum;
+
+                // 번호앞자리 XX 표시 
+                strTmpCarNum = "xx" + strTmpCarNum.Substring(strTmpCarNum.Length - 5, 1) + "xx" + strTmpCarNum.Substring(strTmpCarNum.Length - 2);
+                String strCarNum = Convert.ToBase64String(Encoding.Default.GetBytes(strTmpCarNum));
+
+                obj.Add("Road_pic", strEncode);
+                obj.Add("Road_text", strCarNum);
+                obj.Add("Road_speed", carInfo.CarSpeed);
+
+                JArray jArray = new JArray();
+                jArray.Add(obj);
+                root.Add("Road", jArray);
+            }
+            else if(DevType == "021")
+            {
+                String strMsg = $"속도 : {carInfo.CarSpeed}km/h";
+
+                // 세로 전광판 (DFS Lite)
+                root["ip"] = this.IP;
+                root["port"] = Port.ToString();
+                root["led_type"] = "1";
+                root["cmd"] = "event";
+                root["text"] = Convert.ToBase64String(Encoding.Default.GetBytes(strMsg));
+
+                String fg = "", bg = "";
+                foreach(char c in strMsg)
+                {
+                    fg += "r";
+                    bg += "B";
+                }
+                root["fg"] = fg;
+                root["bg"] = bg;
+                root["time"] = "2";
+                root["font_weight"] = "32";
+            }
+
+            return root.ToString(Newtonsoft.Json.Formatting.Indented);
+        }
+
+
+        public async void SendLEDData(DetectCarInfo carInfo)
+        {
+            String ret = "";
+
+            try
+            {
+                String strSendData = MakeJsonData(carInfo);
+
+                string strUri = $"http://{IP}:{Port}";
+
+                if(DevType == "021")
+                {
+                    ServerInfo LedServerInfo = GlobalVariable.Instance().LedServer;
+                    strUri = $"http://{LedServerInfo.IP}:{LedServerInfo.Port}";
+                }
+
+                using (MyWebClient client = new MyWebClient())
+                {
+                    client.Headers[HttpRequestHeader.ContentType] = "application/json; charset=utf-8";
+                    client.TimeOut = 3000;
+
+                    ret = await client.UploadStringTaskAsync(new Uri(strUri), strSendData);
+                }
+            }
+            catch (Exception ex)
+            {
+                log.Error("[SendLEDData] Exception ==> " + ex.Message);
+                return;
+            }
+
+        }
+
+    }
+}
