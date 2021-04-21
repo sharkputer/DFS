@@ -214,7 +214,7 @@ namespace DFSSvr.ViewModel
                 {
                     string[] dayDir = f.Split(new char[] { '\\' }, StringSplitOptions.RemoveEmptyEntries);
 
-                    DateTime oldDay = DateTime.Now - TimeSpan.FromDays(1);
+                    DateTime oldDay = DateTime.Now - TimeSpan.FromDays(GlobalVariable.Instance().SaveDays);
 
                     if (dayDir[dayDir.Length - 1].CompareTo(oldDay.ToString("yyyy_MM_dd")) < 0)
                     {

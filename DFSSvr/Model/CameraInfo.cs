@@ -237,6 +237,7 @@ namespace DFSSvr.Model
                 //==============================================================================
                 string dir = AppDomain.CurrentDomain.BaseDirectory + $@"Result\{DateTime.Now.ToString("yyyy_MM_dd")}\{DevName}";
                 string limitDir = AppDomain.CurrentDomain.BaseDirectory + $@"Result\{DateTime.Now.ToString("yyyy_MM_dd")}\{DevName}\under" + AppConfiguration.GetAppConfig("LIMIT_SPEED");
+                string truckDir = AppDomain.CurrentDomain.BaseDirectory + $@"Result\{DateTime.Now.ToString("yyyy_MM_dd")}\{DevName}\truck";
                 string destFileName = "";
                 string strSpeed = receiveData.MetaData.CarSpeed.ToString();
 
@@ -251,6 +252,9 @@ namespace DFSSvr.Model
                 if (Directory.Exists(limitDir) == false)
                     Directory.CreateDirectory(limitDir);
 
+                if (Directory.Exists(truckDir) == false)
+                    Directory.CreateDirectory(truckDir);
+
                 if (receiveData.MetaData.CarSpeed > Convert.ToInt32(
                     GlobalVariable.Instance().LimitSpeed))
                 {
@@ -260,6 +264,22 @@ namespace DFSSvr.Model
                 {
                     destFileName = limitDir;
                 }
+
+
+                // 화물차 판별
+                bool bIsTruck = false;
+                if (receiveData.LPRCarNum != "" && receiveData.LPRCarNum.Length >= 7)
+                {
+                    string strTmpLPR = receiveData.LPRCarNum.Substring(receiveData.LPRCarNum.Length - 7, 2);
+                    int nTmpLPR = Convert.ToInt32(strTmpLPR);
+
+                    // 화물차(특수차 포함) 체크
+                    if (nTmpLPR >= 80 && nTmpLPR <= 99)
+                    {
+                        bIsTruck = true;
+                        destFileName = truckDir;
+                    }
+                }                
 
                 destFileName += $@"\{detectTime.ToString("yyyy_MM_dd_HH_mm_ss_fff")}";
                 destFileName += $@"_{strSpeed}_{receiveData.LPRCarNum}.jpg";
@@ -296,17 +316,10 @@ namespace DFSSvr.Model
                 if (GlobalVariable.Instance().IsTruckCheck && 
                     GlobalVariable.Instance().JejuWeb != null)
                 {
-                    // 화물차 판별
-                    if (carInfo.LPRCarNum == "")
-                        return;
-
-                    string strTmpLPR = carInfo.LPRCarNum.Substring(carInfo.LPRCarNum.Length - 4, 2);
-                    int nTmpLPR = Convert.ToInt32(strTmpLPR);
-
-                    // 화물차 체크
-                    //if(nTmpLPR >= 80 && nTmpLPR <= 97)
+                    // 화물차(특수차 포함) 체크
+                    if(bIsTruck)
                     {
-                        // 차적 조회 연계
+                        // 차적 조회 연계 -> 전광판 전송까지
                         GlobalVariable.Instance().JejuWeb.DoProcWeb(carInfo, Site);
                     }
                 }

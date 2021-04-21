@@ -79,6 +79,9 @@ namespace DFSSvr
         // DB에 해당 이미지 저장 할지 유무
         public bool IsUploadDB { set; get; }
 
+        // 이미지 저장 일수
+        public int SaveDays { set; get; }
+
         //==============================================================================        
         // 제주 4.5톤 화물 운행 제한
         //==============================================================================
@@ -126,6 +129,7 @@ namespace DFSSvr
             IsInsertDB = (AppConfiguration.GetAppConfig("IsInsertDB") == null ? true : Convert.ToBoolean(AppConfiguration.GetAppConfig("IsInsertDB").ToString()));
             IsSendLED = (AppConfiguration.GetAppConfig("IsSendLED") == null ? true : Convert.ToBoolean(AppConfiguration.GetAppConfig("IsSendLED").ToString()));
             IsUploadDB = (AppConfiguration.GetAppConfig("IsUploadDB") == null ? true : Convert.ToBoolean(AppConfiguration.GetAppConfig("IsUploadDB").ToString()));
+            SaveDays = (AppConfiguration.GetAppConfig("Save_Days") == null ? 1 : AppConfiguration.GetAppConfig("Save_Days").ToInt());
 
             //==============================================================================
             // 2021-04-19, By Pointor - 제주 4.5 톤 이상 연계
