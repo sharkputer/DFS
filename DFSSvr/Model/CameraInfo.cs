@@ -1,7 +1,6 @@
 ﻿using DFSSvr.Web;
-using IctSkUtils;
-using IctSkUtils.Network;
-using IctSkUtils.Utils;
+using IctSkCommon;
+using IctSkCommon.Utils;
 using log4net;
 using System;
 using System.Collections.Generic;
@@ -54,7 +53,7 @@ namespace DFSSvr.Model
             _connectCheckTimer.Interval = TimeSpan.FromSeconds(60);
             _connectCheckTimer.Start();
 
-            if (IctSkUtils.Utils.IctSkUtils.SendPing(IP) == true)
+            if (IctSkUtils.SendPing(IP) == true)
             {
                 if (ClientSock != null)
                     DisconnectLPR();
@@ -106,7 +105,7 @@ namespace DFSSvr.Model
             }
 
             // Connect 
-            if (IctSkUtils.Utils.IctSkUtils.SendPing(IP) == true)
+            if (IctSkUtils.SendPing(IP) == true)
             {
                 ClientSock = new AsyncLPRSock(IP, 3344);
                 ClientSock.OnConnect += ClientSock_OnConnect;

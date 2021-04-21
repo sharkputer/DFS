@@ -1,7 +1,5 @@
 ﻿using DFSSvr.Model;
 using DFSSvr.ViewModel;
-using IctSkUtils;
-using IctSkUtils.Data;
 using log4net;
 using MySql.Data.MySqlClient;
 using System;
@@ -12,6 +10,7 @@ using System.Text;
 using System.Threading.Tasks;
 using DFSSvr.Web;
 using System.Net;
+using IctSkCommon;
 
 namespace DFSSvr
 {

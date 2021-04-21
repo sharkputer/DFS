@@ -1,4 +1,5 @@
-﻿using System;
+﻿using IctSkCommon.Utils;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -18,7 +19,7 @@ namespace DFSSvr.Model
         {
             get
             {
-                return IctSkUtils.Utils.IctSkUtils.EpochFromLong_millisec(MetaData.LPRTime).ToString("yyyy-MM-dd HH:mm:ss");
+                return IctSkUtils.EpochFromLong_millisec(MetaData.LPRTime).ToString("yyyy-MM-dd HH:mm:ss");
                 // PC Local 시간으로 변경 한다.
 
             }
@@ -180,7 +181,7 @@ namespace DFSSvr.Model
         {
             String ret = "";
             ret += DevID + ",";
-            ret += IctSkUtils.Utils.IctSkUtils.EpochFromLong_millisec(LPRTime).ToString("yyyy-MM-dd HH:mm:ss") + ",";
+            ret += IctSkUtils.EpochFromLong_millisec(LPRTime).ToString("yyyy-MM-dd HH:mm:ss") + ",";
             ret += CarNum + ",";
             ret += LPRColor.LColor[CarColor] + ",";
             ret += LPRColor.LColor[CarNumColor] + ",";

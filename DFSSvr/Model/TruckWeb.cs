@@ -6,7 +6,7 @@ using System.Net;
 using System.Text;
 using System.Threading.Tasks;
 using DFSSvr.Web;
-using IctSkUtils;
+using IctSkCommon;
 using log4net;
 using Newtonsoft.Json.Linq;
 

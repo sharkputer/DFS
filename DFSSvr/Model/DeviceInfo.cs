@@ -1,4 +1,5 @@
-﻿using log4net;
+﻿using IctSkCommon.Utils;
+using log4net;
 using MySql.Data.MySqlClient;
 using System;
 using System.Collections.Generic;
@@ -102,7 +103,7 @@ namespace DFSSvr.Model
             if (IP == "")
                 Status = DevStatus.DEV_STATUS_ERROR;
 
-            if (IctSkUtils.Utils.IctSkUtils.SendPing(IP))
+            if (IctSkUtils.SendPing(IP))
             {
                 LastRecvTime = DateTime.Now;
                 Status = DevStatus.DEV_STATUS_CONNECTED;

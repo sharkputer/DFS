@@ -221,20 +221,6 @@
     </Content>
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\..\Src\IctSkCommonCSharp\RTSP\RTSP.csproj">
-      <Project>{0ad96152-eb0c-4f31-b4f4-583ce88a5046}</Project>
-      <Name>RTSP</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\..\..\Src\libH26xDec\libH26xDec.vcxproj">
-      <Project>{d886ca33-a3b1-49a5-8c99-12e638038679}</Project>
-      <Name>libH26xDec</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\..\IctSkUtils\IctSkUtils.csproj">
-      <Project>{66e6458d-dde3-421c-9f8b-eae1eb9d70a0}</Project>
-      <Name>IctSkUtils</Name>
-    </ProjectReference>
-  </ItemGroup>
-  <ItemGroup>
     <Resource Include="DFSSvr.ico" />
   </ItemGroup>
   <ItemGroup>
@@ -244,6 +230,20 @@
     <Resource Include="Images\Circle\circle_orange.png" />
     <Resource Include="Images\Circle\circle_red.png" />
     <Resource Include="Images\Circle\circle_yellow.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\ictskcommon\IctSkCommon\IctSkCommon.csproj">
+      <Project>{5590ff79-4b5b-4805-bd3c-5fa1cf784efb}</Project>
+      <Name>IctSkCommon</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\ictskvideolibs\libH26xDec\libH26xDec.vcxproj">
+      <Project>{d886ca33-a3b1-49a5-8c99-12e638038679}</Project>
+      <Name>libH26xDec</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\ictskvideolibs\RTSP\RTSP.csproj">
+      <Project>{0ad96152-eb0c-4f31-b4f4-583ce88a5046}</Project>
+      <Name>RTSP</Name>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
