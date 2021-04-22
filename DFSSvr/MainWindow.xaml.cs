@@ -1,4 +1,5 @@
-﻿using DFSSvr.ViewModel;
+﻿using DFSSvr.Model;
+using DFSSvr.ViewModel;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -56,6 +57,50 @@ namespace DFSSvr
 
             GreenPalette.Palette.DisabledOpacity = 0.6;
             GreenPalette.Palette.ReadOnlyOpacity = 0.4;
+        }
+
+        private void RadWindow_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.F8)
+            {
+                // Test 1
+                Test1();
+            }
+
+            if (e.Key == Key.F9)
+            {
+                // Test 2
+                Test2();
+            }
+        }
+
+        private async void Test1()
+        {
+
+            DetectCarInfo carInfo = new DetectCarInfo();
+            carInfo.LPRCarNum = "97아9765";
+
+            if (GlobalVariable.Instance().IsTruckCheck)
+            {
+                Task<int> webThread = GlobalVariable.Instance().JejuWeb.GetTruckInfoToWeb(carInfo);
+                int nRet = await webThread;
+
+                RadWindow.Alert($"Return Code = {nRet}");
+            }
+        }
+
+        private async void Test2()
+        {
+
+            DetectCarInfo carInfo = new DetectCarInfo();
+
+            carInfo.LPRCarNum = "97아9765";
+            carInfo.BackImagePath = "D:\\2021_04_22_05_47_24_647_14_97아9765.jpg";
+
+            if (GlobalVariable.Instance().IsTruckCheck)
+            {
+                GlobalVariable.Instance().JejuWeb.UploadTruckInfoToWeb(carInfo);
+            }
         }
     }
 }

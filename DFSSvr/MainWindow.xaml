@@ -11,7 +11,8 @@
                    WindowStartupLocation="CenterScreen" 
                    Width="800" Height="500" 
                    navigation:RadWindowInteropHelper.ShowInTaskbar="True"
-                   Header="DFSSvr V1.0">
+                   Header="DFSSvr V1.0"
+                   KeyDown="RadWindow_KeyDown">
     <telerik:RadWindow.Resources>
 
         <BooleanToVisibilityConverter x:Key="VisibleIfTrueConverter" />
