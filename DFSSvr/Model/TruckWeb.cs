@@ -75,21 +75,24 @@ namespace DFSSvr.Model
             return strRet;
         }
 
-        public async Task<bool> GetTruckInfoToWeb(DetectCarInfo carInfo)
+        public async Task<int> GetTruckInfoToWeb(DetectCarInfo carInfo)
         {
             String ret = "";
+            string strUri = $"http://{TruckWebIP}:{TruckWebPort}/api/v1/getVhcleOpratlmttAt?";
+            strUri += GetQueryString() + $"&VHCLENO={carInfo.LPRCarNum}";
 
             try
             {
-                string strUri = $"http://{TruckWebIP}:{TruckWebPort}/api/v1/getWhetherTruckLimitedOperation?";
-                strUri += GetQueryString() + $"&VHCLENO={carInfo.LPRCarNum}";
-
                 using (MyWebClient client = new MyWebClient())
                 {
                     client.TimeOut = 3000;
 
-                    Byte[] byRet = await client.UploadDataTaskAsync(new Uri(strUri), Encoding.Default.GetBytes(String.Empty));
-                    ret = Encoding.Default.GetString(byRet);
+                    Uri uri = new Uri(strUri);
+                    Byte[] byRet = await client.UploadDataTaskAsync(uri, Encoding.Default.GetBytes(String.Empty));
+
+                    ret = Encoding.GetEncoding("euc-kr").GetString(
+                        Encoding.Convert(Encoding.UTF8, Encoding.GetEncoding("euc-kr"), byRet)
+                    );                    
                 }
 
                 JObject obj = JObject.Parse(ret);
@@ -98,24 +101,25 @@ namespace DFSSvr.Model
                 {
                     if(string.Compare(obj["whether"].ToString(), "y", true) == 0)
                     {
-                        return true;
+                        return 1;
                     }
                 }
             }
             catch (Exception ex)
             {
                 log.Error(ex.Message);
-                return false;
+                return -1;
             }
 
-            return false;
+            return 0;
         }
 
         public async void DoProcWeb(DetectCarInfo carInfo, SiteInfo site)
         {
-            Task<bool> webThread = GetTruckInfoToWeb(carInfo);
+            Task<int> webThread = GetTruckInfoToWeb(carInfo);
 
-            if(await webThread)
+            int nRet = await webThread;
+            if(nRet == 1)
             {
                 if(GlobalVariable.Instance().IsSendLED)
                 {
@@ -130,6 +134,10 @@ namespace DFSSvr.Model
                     }
                 }
             }
+            else if(nRet == -1)
+            {
+                // Add Queue
+            }
         }
 
         public async Task<bool> UploadTruckInfoToWeb(DetectCarInfo carInfo)
@@ -138,18 +146,20 @@ namespace DFSSvr.Model
 
             try
             {
-                string strUri = $"http://{TruckWebIP}:{TruckWebPort}/api/v1/regTruckLimitedOperation?";
+                string strUri = $"http://{TruckWebIP}:{TruckWebPort}/api/v1/regVhcleOpratlmtt?";
                 strUri += GetQueryString() + $"&VHCLENO={carInfo.LPRCarNum}";
 
                 using (MyWebClient client = new MyWebClient())
                 {
 
                     var multipart = new MultipartFormBuilder();
-                    multipart.AddFile("VHCLENO_PHOTO_FILE", new FileInfo(carInfo.BackImagePath));
+                    multipart.AddFile("PHOTO_FILE", new FileInfo(carInfo.BackImagePath));
                     client.TimeOut = 3000;
 
                     ret = await client.UploadMultipartTaskAsync(strUri, "POST", multipart);
-                    String strRet = Encoding.Default.GetString(ret);
+                    string strRet = Encoding.GetEncoding("euc-kr").GetString(
+                        Encoding.Convert(Encoding.UTF8, Encoding.GetEncoding("euc-kr"), ret)
+                    );
 
                     JObject obj = JObject.Parse(strRet);
 

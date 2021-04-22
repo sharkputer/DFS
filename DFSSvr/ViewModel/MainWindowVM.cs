@@ -145,14 +145,6 @@ namespace DFSSvr.ViewModel
             // For Test
             //DeleteOldFolder();
 
-            // For Test
-            if(GlobalVariable.Instance().IsTruckCheck)
-            {
-                DetectCarInfo carInfo = new DetectCarInfo();
-                carInfo.LPRCarNum = "123가1234";
-                GlobalVariable.Instance().JejuWeb.GetTruckInfoToWeb(carInfo);
-                    
-            }
         }
         #endregion
 
