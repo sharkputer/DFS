@@ -33,6 +33,8 @@ namespace DFSSvr.Model
         {
             _connectCheckTimer = new DispatcherTimer();
             _connectCheckTimer.Tick += _connectCheckTimer_Tick;
+            _connectCheckTimer.Interval = TimeSpan.FromSeconds(90);
+            _connectCheckTimer.Start();
         }
 
 
@@ -48,10 +50,6 @@ namespace DFSSvr.Model
             WorkerThread = new Thread(DoJob);
             WorkerThread.IsBackground = true;
             WorkerThread.Start();
-
-            // Connect Check Timer            
-            _connectCheckTimer.Interval = TimeSpan.FromSeconds(60);
-            _connectCheckTimer.Start();
 
             if (IctSkUtils.SendPing(IP) == true)
             {
@@ -268,16 +266,20 @@ namespace DFSSvr.Model
 
                 // 화물차 판별
                 bool bIsTruck = false;
-                if (receiveData.LPRCarNum != "" && receiveData.LPRCarNum.Length >= 7)
+                if (receiveData.LPRCarNum != "")
                 {
-                    string strTmpLPR = receiveData.LPRCarNum.Substring(receiveData.LPRCarNum.Length - 7, 2);
-                    int nTmpLPR = Convert.ToInt32(strTmpLPR);
-
-                    // 화물차(특수차 포함) 체크
-                    if (nTmpLPR >= 80 && nTmpLPR <= 99)
+                    // 승용 3자리 번호판 제외 (XXX가YYYYY)
+                    if(receiveData.LPRCarNum.Length >= 7 && receiveData.LPRCarNum.Length != 8)
                     {
-                        bIsTruck = true;
-                        destFileName = truckDir;
+                        string strTmpLPR = receiveData.LPRCarNum.Substring(receiveData.LPRCarNum.Length - 7, 2);
+                        int nTmpLPR = Convert.ToInt32(strTmpLPR);
+
+                        // 화물차(특수차 포함) 체크
+                        if (nTmpLPR >= 80 && nTmpLPR <= 99)
+                        {
+                            bIsTruck = true;
+                            destFileName = truckDir;
+                        }
                     }
                 }                
 
@@ -408,11 +410,6 @@ namespace DFSSvr.Model
 
         public void DisconnectLPR()
         {
-            if (_connectCheckTimer != null)
-            {
-                _connectCheckTimer.Stop();
-            }
-
             if (WorkerThread != null)
             {
                 _bIsThreadContinue = false;
@@ -430,10 +427,8 @@ namespace DFSSvr.Model
                 ClientSock = null;
 
             }
-
-
-
         }
+
         public String GetRtspURL()
         {
             //String url = $"rtsp://{IP}/sub";

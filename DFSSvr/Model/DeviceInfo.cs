@@ -105,7 +105,7 @@ namespace DFSSvr.Model
 
             if (IctSkUtils.SendPing(IP))
             {
-                LastRecvTime = DateTime.Now;
+                //LastRecvTime = DateTime.Now;
                 Status = DevStatus.DEV_STATUS_CONNECTED;
             }
             else
