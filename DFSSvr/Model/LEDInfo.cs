@@ -46,7 +46,7 @@ namespace DFSSvr.Model
 
                 String strCarNum = Convert.ToBase64String(Encoding.Default.GetBytes(strTmpCarNum));
 
-                root.Add("event_code", "21");
+                root.Add("event_code", "22");
                 root.Add("car_image", strEncode);
                 root.Add("car_text", strCarNum);                
             }

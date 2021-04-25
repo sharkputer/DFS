@@ -11,8 +11,6 @@ using Telerik.Windows.Controls;
 
 namespace DFSSvr.LPR
 {
-    
-
     public class LPRManager : IDisposable
     {
         private readonly ILog log = LogManager.GetLogger(typeof(LPRManager));
@@ -76,12 +74,18 @@ namespace DFSSvr.LPR
                 string CarNum = new string(pNums);
                 CarNum = CarNum.Replace("\0", "");
 
-                if(detect.LPRCarNum != CarNum)
+                log.Debug($"Src LPR = {detect.LPRCarNum} => Dst LPR = {CarNum}");
+
+                if (detect.LPRCarNum != CarNum)
                 {
+                    log.Debug($"Change LPR Result = {detect.LPRCarNum} => {CarNum}");
                     detect.LPRCarNum = CarNum;
                 }
             }
-
+            else
+            {
+                log.Debug("Re RecogLPR = Fail!!");
+            }
             return;
         }
 

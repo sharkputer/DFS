@@ -1,11 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Net;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using DFSSvr.LPR;
 using DFSSvr.Web;
 using IctSkCommon;
 using log4net;
@@ -40,6 +42,8 @@ namespace DFSSvr.Model
         private Thread WebWorkerThread = null;
         AutoResetEvent _webThreadEvent = new AutoResetEvent(false);
         List<DetectCarInfo> _SendList = new List<DetectCarInfo>();
+
+        LPRManager engine = new LPRManager();
         #endregion
 
         public TruckWeb()
@@ -49,13 +53,20 @@ namespace DFSSvr.Model
             WebWorkerThread = new Thread(DoWebJob);
             WebWorkerThread.IsBackground = true;
             WebWorkerThread.Start();
+
+            // LPR 
+            engine.InitLPR();
         }
 
         ~TruckWeb()
         {
+            // Thread 처리 종료
             _bIsWebThreadContinue = false;
             _webThreadEvent.Set();
             WebWorkerThread.Join();
+
+            // LPR 
+            engine.DeinitLPR();
         }
 
         // 못보낸 데이터 다시 전송 Thread
@@ -177,6 +188,8 @@ namespace DFSSvr.Model
 
         public async void DoProcWeb(DetectCarInfo carInfo, SiteInfo site)
         {
+            engine.GetLPR(carInfo);
+
             Task<int> webThread = GetTruckInfoToWeb(carInfo, site);
 
             int nRet = await webThread;
@@ -202,6 +215,64 @@ namespace DFSSvr.Model
             }
         }
 
+        public string DrawInfoText(DetectCarInfo car, SiteInfo siteInfo)
+        {
+            //return car.BackImagePath;
+
+            string strRet = car.BackImagePath.Replace(".jpg", "_upload.jpg");
+            string siteCode = siteInfo.SiteID.Replace("D", "L");
+
+            try
+            {
+                var srcImg = new Bitmap(car.BackImagePath);
+
+                var graphics = Graphics.FromImage(srcImg);
+                int fontSize = srcImg.Height / 30;
+                var font = new Font("맑은 고딕", fontSize, FontStyle.Bold, GraphicsUnit.Pixel);
+
+                graphics.FillRectangle(Brushes.Black, 0, 0, srcImg.Width, srcImg.Height / 10);
+
+                graphics.DrawString($"현장명 : 화물차 4.5톤 이상 운행제한 지역({car.CamName})", font, Brushes.Yellow, new Point(10, 10));
+
+                int nWidth = srcImg.Width / 3;
+                graphics.DrawString($"단속날짜 : {car.DetectTime.ToString("yyyy-MM-dd")}", font, Brushes.Yellow, new Rectangle(10, 10 + fontSize + 5, nWidth, 40));
+                graphics.DrawString($"단속시간 : {car.DetectTime.ToString("HH:mm:ss")}", font, Brushes.Yellow, new Rectangle(nWidth + 10, 10 + fontSize + 5, nWidth, 40));
+                graphics.DrawString($"장비코드 : {siteCode}", font, Brushes.Yellow, new Rectangle((nWidth * 2) +10, 10 + fontSize + 5, nWidth, 40));
+
+                srcImg.Save(strRet);                
+            }
+            catch (Exception ex)
+            {
+                log.Error(ex.Message);
+                return "";
+            }
+
+            return strRet;
+        }
+
+        bool IsRunLPR = false;
+        public void GetLPR(DetectCarInfo carInfo)
+        {
+            int nCount = 0;
+            do
+            {
+                if (IsRunLPR)
+                    Thread.Sleep(100);
+                else
+                    break;
+                nCount++;
+            }
+            while (nCount < 10);
+
+            if (engine != null)
+            {
+                IsRunLPR = true;
+                engine.GetLPR(carInfo);
+                IsRunLPR = false;
+            }
+        }
+
+
         public async Task<bool> UploadTruckInfoToWeb(DetectCarInfo carInfo, SiteInfo siteInfo)
         {
             Byte[] ret = null;
@@ -209,6 +280,11 @@ namespace DFSSvr.Model
             string strUri = $"http://{TruckWebIP}:{TruckWebPort}/api/v1/regVhcleOpratlmtt?";
             strUri += GetQueryString();
 
+            // 단속 자료 이미지 수정 (이미지 위에 글자 넣기)
+            string strImgPath = DrawInfoText(carInfo, siteInfo);
+            if (strImgPath == "")
+                strImgPath = carInfo.BackImagePath;
+            
             try
             {   
                 string eqmnt_id = siteInfo.SiteID.Replace("D", "L");
@@ -225,7 +301,7 @@ namespace DFSSvr.Model
                 {
 
                     var multipart = new MultipartFormBuilder();
-                    multipart.AddFile("PHOTO_FILE", new FileInfo(carInfo.BackImagePath));
+                    multipart.AddFile("PHOTO_FILE", new FileInfo(strImgPath));
                     client.TimeOut = 3000;
 
                     ret = await client.UploadMultipartTaskAsync(strUri, "POST", multipart);
