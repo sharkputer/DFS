@@ -33,6 +33,7 @@
     <DefineConstants>TRACE</DefineConstants>
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <PropertyGroup>
     <ApplicationIcon>DFSSvr.ico</ApplicationIcon>
@@ -136,9 +137,12 @@
     </ApplicationDefinition>
     <Compile Include="Converter\DateTimeConverter.cs" />
     <Compile Include="Decode\DecodeDll.cs" />
+    <Compile Include="LPR\LPRManager.cs" />
+    <Compile Include="LPR\ThreeModule32.cs" />
     <Compile Include="Model\CameraInfo.cs" />
     <Compile Include="Model\ClientInfo.cs" />
     <Compile Include="Model\DetectCarInfo.cs" />
+    <Compile Include="Model\SendCarInfo.cs" />
     <Compile Include="Model\TruckWeb.cs" />
     <Compile Include="Model\LEDInfo.cs" />
     <Compile Include="Model\LPRData.cs" />
@@ -206,6 +210,9 @@
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
     </EmbeddedResource>
+    <None Include="LPR\st2000_0.tam" />
+    <None Include="LPR\st2000_1.tam" />
+    <None Include="LPR\st2000_2.tam" />
     <None Include="packages.config" />
     <None Include="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>
@@ -219,6 +226,24 @@
     <Content Include="logConfig.xml">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <Content Include="LPR\gat03.dll" />
+    <Content Include="LPR\lfbmp13n.dll" />
+    <Content Include="LPR\LFCMP13n.DLL" />
+    <Content Include="LPR\lflmb13n.dll" />
+    <Content Include="LPR\lftif13n.dll" />
+    <Content Include="LPR\LTCLR13n.dll" />
+    <Content Include="LPR\LTDIS13n.dll" />
+    <Content Include="LPR\ltefx13n.dll" />
+    <Content Include="LPR\ltfil13n.DLL" />
+    <Content Include="LPR\Ltimg13n.dll" />
+    <Content Include="LPR\ltkrn13n.dll" />
+    <Content Include="LPR\LTWND13n.DLL" />
+    <Content Include="LPR\Rec_Module.dll" />
+    <Content Include="LPR\sptlib.dll" />
+    <Content Include="LPR\StRecThreeModule32.dll" />
+    <Content Include="LPR\StRecThreeModule32_C_Sharp.exe" />
+    <Content Include="LPR\StRecThreeModule32_Test.exe" />
+    <Content Include="LPR\StRecThreeType32.dll" />
   </ItemGroup>
   <ItemGroup>
     <Resource Include="DFSSvr.ico" />

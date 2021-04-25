@@ -31,8 +31,26 @@ namespace DFSSvr.Model
         {
             JObject root = new JObject();
 
-            
-            if (DevType == "020")
+            if (GlobalVariable.Instance().IsTruckCheck)
+            {
+                // Full Color LED ( 차량이미지 표시용)
+                Byte[] imgData = File.ReadAllBytes(carInfo.BackImagePath);
+                String strEncode = Convert.ToBase64String(imgData);
+                
+                //String strCarNum = Encoding.GetEncoding("euc-kr").GetString(Encoding.GetEncoding("euc-kr").GetBytes(carInfo.LPRCarNum));
+                String strTmpCarNum = carInfo.LPRCarNum;
+
+                // 번호앞자리 XX 표시 
+                //strTmpCarNum = "xx" + strTmpCarNum.Substring(strTmpCarNum.Length - 5, 1) + "xx" + strTmpCarNum.Substring(strTmpCarNum.Length - 2);
+                strTmpCarNum = "xx" + strTmpCarNum.Substring(strTmpCarNum.Length - 5);
+
+                String strCarNum = Convert.ToBase64String(Encoding.Default.GetBytes(strTmpCarNum));
+
+                root.Add("event_code", "21");
+                root.Add("car_image", strEncode);
+                root.Add("car_text", strCarNum);                
+            }
+            else if (DevType == "020")
             {
                 // Full Color LED ( 차량이미지 표시용)
                 Byte[] imgData = File.ReadAllBytes(carInfo.BackImagePath);
@@ -96,7 +114,6 @@ namespace DFSSvr.Model
                     ServerInfo LedServerInfo = GlobalVariable.Instance().LedServer;
                     strUri = $"http://{LedServerInfo.IP}:{LedServerInfo.Port}";
                 }
-
                 using (MyWebClient client = new MyWebClient())
                 {
                     client.Headers[HttpRequestHeader.ContentType] = "application/json; charset=utf-8";
@@ -104,6 +121,8 @@ namespace DFSSvr.Model
 
                     ret = await client.UploadStringTaskAsync(new Uri(strUri), strSendData);
                 }
+
+                log.Debug($"[전광판전송] - {strUri} : {ret}");
             }
             catch (Exception ex)
             {

@@ -9,7 +9,7 @@
                    xmlns:conv="clr-namespace:DFSSvr.Converter"
                    mc:Ignorable="d"
                    WindowStartupLocation="CenterScreen" 
-                   Width="800" Height="500" 
+                   Width="800" Height="800" 
                    navigation:RadWindowInteropHelper.ShowInTaskbar="True"
                    Header="DFSSvr V1.0"
                    KeyDown="RadWindow_KeyDown">

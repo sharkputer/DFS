@@ -72,26 +72,61 @@ namespace DFSSvr
                 // Test 2
                 Test2();
             }
+
+            if(e.Key == Key.F7)
+            {
+                Test3(1);
+            }
+
+            if (e.Key == Key.F6)
+            {
+                Test3(0);
+            }
         }
 
         private async void Test1()
         {
+            /**/
 
             DetectCarInfo carInfo = new DetectCarInfo();
-            carInfo.LPRCarNum = "97아9765";
+            carInfo.LPRCarNum = "90가0706";
+            carInfo.DetectTime = DateTime.Now;
+            carInfo.CamName = "서초테스트1";
+            SiteInfo siteInfo = new SiteInfo("D0001");
+            siteInfo.SiteName = "테스트장소";
 
             if (GlobalVariable.Instance().IsTruckCheck)
             {
-                Task<int> webThread = GlobalVariable.Instance().JejuWeb.GetTruckInfoToWeb(carInfo);
+                Task<int> webThread = GlobalVariable.Instance().JejuWeb.GetTruckInfoToWeb(carInfo, siteInfo);
                 int nRet = await webThread;
 
                 RadWindow.Alert($"Return Code = {nRet}");
             }
+            /**/
         }
 
         private async void Test2()
         {
+            DetectCarInfo carInfo = new DetectCarInfo();
+            carInfo.LPRCarNum = "90가0706";
+            carInfo.BackImagePath = @"C:\share\DFSSvr\Result\2021_04_24\GS25 DFS\truck\2021_04_24_06_04_07_794_32_90가0706.jpg";
+            carInfo.DetectTime = DateTime.Now;
+            carInfo.CamName = "서초테스트1";
 
+            SiteInfo siteInfo = new SiteInfo("D0001");
+            siteInfo.SiteName = "테스트장소";
+
+            if (GlobalVariable.Instance().IsTruckCheck)
+            {
+                Task<bool> webThread = GlobalVariable.Instance().JejuWeb.UploadTruckInfoToWeb(carInfo, siteInfo);
+                bool bRet = await webThread;
+                
+                if (bRet)
+                    RadWindow.Alert($"Upload Success!!");
+                else
+                    RadWindow.Alert($"Upload Fail!!");
+            }
+            /*
             DetectCarInfo carInfo = new DetectCarInfo();
 
             carInfo.LPRCarNum = "97아9765";
@@ -99,8 +134,28 @@ namespace DFSSvr
 
             if (GlobalVariable.Instance().IsTruckCheck)
             {
-                GlobalVariable.Instance().JejuWeb.UploadTruckInfoToWeb(carInfo);
+                GlobalVariable.Instance().JejuWeb.UploadTruckInfoToWeb(carInfo, "서초등학교");
             }
+            */
+        }
+
+        private void Test3(int i)
+        {
+            DetectCarInfo carInfo = new DetectCarInfo();
+            carInfo.LPRCarNum = "90가0706";
+            carInfo.BackImagePath = @"C:\share\DFSSvr\Result\2021_04_24\GS25 DFS\truck\2021_04_24_06_04_07_794_32_90가0706.jpg";
+            carInfo.DetectTime = DateTime.Now;
+            carInfo.CamName = "서초테스트1";
+            carInfo.CarSpeed = "31";
+            //SiteInfo siteInfo = new SiteInfo("D0001");
+            //siteInfo.SiteName = "테스트장소";
+
+            SiteInfo siteInfo = GlobalVariable.Instance().Sites[i];
+
+            if (siteInfo == null)
+                return;
+
+            siteInfo.SendLEDData(carInfo);
         }
     }
 }

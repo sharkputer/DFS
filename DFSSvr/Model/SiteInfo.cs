@@ -131,6 +131,8 @@ namespace DFSSvr.Model
 
         public void SendLEDData(DetectCarInfo carInfo)
         {
+            log.Debug($"send led data -> {carInfo.LPRCarNum}");
+
             foreach (LEDInfo led in LedList)
             {
                 led.SendLEDData(carInfo);

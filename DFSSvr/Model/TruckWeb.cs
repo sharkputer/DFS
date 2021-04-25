@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Net;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using DFSSvr.Web;
 using IctSkCommon;
@@ -34,11 +35,61 @@ namespace DFSSvr.Model
             Get,
             Upload,
         };
+
+        private bool _bIsWebThreadContinue = false;
+        private Thread WebWorkerThread = null;
+        AutoResetEvent _webThreadEvent = new AutoResetEvent(false);
+        List<DetectCarInfo> _SendList = new List<DetectCarInfo>();
         #endregion
 
         public TruckWeb()
         {
+            // [2018-10-11, By Pointor ] - Thread 처리
+            _bIsWebThreadContinue = true;
+            WebWorkerThread = new Thread(DoWebJob);
+            WebWorkerThread.IsBackground = true;
+            WebWorkerThread.Start();
+        }
 
+        ~TruckWeb()
+        {
+            _bIsWebThreadContinue = false;
+            _webThreadEvent.Set();
+            WebWorkerThread.Join();
+        }
+
+        // 못보낸 데이터 다시 전송 Thread
+        private async void DoWebJob()
+        {
+            while(_bIsWebThreadContinue)
+            {
+                _webThreadEvent.WaitOne();
+
+                if (_bIsWebThreadContinue == false)
+                    break;
+
+                int nCount = 0;
+                /*
+                while ((nCount = _SendList.Count) > 0)
+                {
+                    DetectCarInfo sendData = _SendList[0];
+
+                    // 이미지를 무조건 업로드시킨다.
+                    // 리턴값
+                    // 수신완료 : 1
+                    // 수신실패 : 98 (거절 - 운행제한 대상 아님)
+                    // 수신실패 : 99 (장애)
+                    Task<bool> webThread = UploadTruckInfoToWeb(sendData, site);
+
+                    bool tf = await webThread;
+
+                    if (tf)
+                    {
+                        _SendList.RemoveAt(0);
+                    }
+                }
+                */
+            }
         }
 
         public void LoadInfo()
@@ -62,24 +113,30 @@ namespace DFSSvr.Model
         {
             string strRet = "";
             
-            strRet += $"CRTFC_ID={CRTFC_ID}&";
-            strRet += $"OPERINSTT_CD={OPERINSTT_CD}&";
-            strRet += $"REGLTSYS_SN={REGLTSYS_SN}&";
-            strRet += $"REGLTEQPMNTY_CD={REGLTEQPMNTY_CD}&";
-            strRet += $"REGLTEQPMN_ID={REGLTEQPMN_ID}&";
-            strRet += $"REGLTAREA={REGLTAREA}&";
-            strRet += $"REGLTPLACE={REGLTPLACE}&";
-            strRet += $"LA={LA}&";
-            strRet += $"LO={LO}";
+            strRet += $"CRTFC_ID={CRTFC_ID}";
+            strRet += $"&OPERINSTT_CD={OPERINSTT_CD}";
+            strRet += $"&REGLTSYS_SN={REGLTSYS_SN}";
+            strRet += $"&REGLTEQPMNTY_CD={REGLTEQPMNTY_CD}";
+            strRet += $"&LA={LA}";
+            strRet += $"&LO={LO}";
 
             return strRet;
         }
 
-        public async Task<int> GetTruckInfoToWeb(DetectCarInfo carInfo)
+        public async Task<int> GetTruckInfoToWeb(DetectCarInfo carInfo, SiteInfo siteInfo)
         {
             String ret = "";
+            
             string strUri = $"http://{TruckWebIP}:{TruckWebPort}/api/v1/getVhcleOpratlmttAt?";
-            strUri += GetQueryString() + $"&VHCLENO={carInfo.LPRCarNum}";
+            strUri += GetQueryString();
+
+            string eqmnt_id = siteInfo.SiteID.Replace("D", "L");
+
+            strUri += $"&REGLTEQPMN_ID={eqmnt_id}";
+            strUri += $"&REGLTAREA={WebUtility.UrlEncode(siteInfo.SiteName)}";
+            strUri += $"&REGLTPLACE={WebUtility.UrlEncode(carInfo.CamName)}";
+            strUri += $"&VHCLENO={WebUtility.UrlEncode(carInfo.LPRCarNum)}";
+            strUri += $"&RCEPT_DT={carInfo.DetectTime.ToString("yyyyMMddHHmm")}";
 
             try
             {
@@ -92,7 +149,10 @@ namespace DFSSvr.Model
 
                     ret = Encoding.GetEncoding("euc-kr").GetString(
                         Encoding.Convert(Encoding.UTF8, Encoding.GetEncoding("euc-kr"), byRet)
-                    );                    
+                    );
+
+                    log.Debug($"[{siteInfo.SiteName} - {carInfo.LPRCarNum}] : 차적조회 Log => {ret}");
+
                 }
 
                 JObject obj = JObject.Parse(ret);
@@ -107,6 +167,7 @@ namespace DFSSvr.Model
             }
             catch (Exception ex)
             {
+                log.Debug($"request={strUri}");
                 log.Error(ex.Message);
                 return -1;
             }
@@ -116,7 +177,7 @@ namespace DFSSvr.Model
 
         public async void DoProcWeb(DetectCarInfo carInfo, SiteInfo site)
         {
-            Task<int> webThread = GetTruckInfoToWeb(carInfo);
+            Task<int> webThread = GetTruckInfoToWeb(carInfo, site);
 
             int nRet = await webThread;
             if(nRet == 1)
@@ -125,30 +186,41 @@ namespace DFSSvr.Model
                 {
                     site.SendLEDData(carInfo);
 
-                    Task<bool> isOk = UploadTruckInfoToWeb(carInfo);
+                    Task<bool> isOk = UploadTruckInfoToWeb(carInfo, site);
 
                     if(!await isOk)
                     {
-                        // TODO:
-                        //AddQueue(carInfo);
+                        //_SendList.Add(carInfo);
+                        //_webThreadEvent.Set();                        
                     }
                 }
             }
             else if(nRet == -1)
             {
-                // Add Queue
+                //_SendList.Add(carInfo);
+                //_webThreadEvent.Set();
             }
         }
 
-        public async Task<bool> UploadTruckInfoToWeb(DetectCarInfo carInfo)
+        public async Task<bool> UploadTruckInfoToWeb(DetectCarInfo carInfo, SiteInfo siteInfo)
         {
             Byte[] ret = null;
 
-            try
-            {
-                string strUri = $"http://{TruckWebIP}:{TruckWebPort}/api/v1/regVhcleOpratlmtt?";
-                strUri += GetQueryString() + $"&VHCLENO={carInfo.LPRCarNum}";
+            string strUri = $"http://{TruckWebIP}:{TruckWebPort}/api/v1/regVhcleOpratlmtt?";
+            strUri += GetQueryString();
 
+            try
+            {   
+                string eqmnt_id = siteInfo.SiteID.Replace("D", "L");
+
+                strUri += $"&REGLTEQPMN_ID={eqmnt_id}";
+                strUri += $"&REGLTAREA={WebUtility.UrlEncode(siteInfo.SiteName)}";
+                strUri += $"&REGLTPLACE={WebUtility.UrlEncode(carInfo.CamName)}";
+                strUri += $"&VHCLENO={WebUtility.UrlEncode(carInfo.LPRCarNum)}";
+                strUri += $"&RCEPT_DT={carInfo.DetectTime.ToString("yyyyMMddHHmm")}";
+
+                log.Debug($"Upload Request={strUri}");
+                
                 using (MyWebClient client = new MyWebClient())
                 {
 
@@ -161,6 +233,9 @@ namespace DFSSvr.Model
                         Encoding.Convert(Encoding.UTF8, Encoding.GetEncoding("euc-kr"), ret)
                     );
 
+                    log.Debug($"[{siteInfo.SiteName} - {carInfo.LPRCarNum}] : 단속 Upload Log => {strRet}");
+
+
                     JObject obj = JObject.Parse(strRet);
 
                     if (obj["result_CD"].ToString() == "1")
@@ -169,6 +244,7 @@ namespace DFSSvr.Model
             }
             catch (Exception ex)
             {
+                log.Debug($"request={strUri}");
                 log.Error(ex.Message);
                 return false;
             }
