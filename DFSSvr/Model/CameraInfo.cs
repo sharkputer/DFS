@@ -226,6 +226,28 @@ namespace DFSSvr.Model
                 }
             }
         }
+
+        private bool IsTruckDateTimeCheck()
+        {
+            if (DateTime.Now.DayOfWeek == DayOfWeek.Saturday ||
+                DateTime.Now.DayOfWeek == DayOfWeek.Sunday)
+                return false;
+
+            DateTime st1 = new DateTime(DateTime.Now.Year, DateTime.Now.Month, DateTime.Now.Day, 07, 30, 00);
+            DateTime en1 = new DateTime(DateTime.Now.Year, DateTime.Now.Month, DateTime.Now.Day, 09, 00, 00);
+            DateTime st2 = new DateTime(DateTime.Now.Year, DateTime.Now.Month, DateTime.Now.Day, 13, 30, 00);
+            DateTime en2 = new DateTime(DateTime.Now.Year, DateTime.Now.Month, DateTime.Now.Day, 16, 00, 00);
+
+            DateTime cur = DateTime.Now;
+
+            if((st1 <= cur && cur < en1) ||  (st2 <= cur && cur < en2))
+            {
+                return true;
+            }
+
+            return false;
+        }
+
         public void DoProcRun(LPRData receiveData)
         {
             if (receiveData.LPRCarNum == "")
@@ -236,9 +258,9 @@ namespace DFSSvr.Model
                 //==============================================================================
                 // ==> Data 만들기
                 //==============================================================================
-                string dir = AppDomain.CurrentDomain.BaseDirectory + $@"Result\{DateTime.Now.ToString("yyyy_MM_dd")}\{DevName}";
-                string limitDir = AppDomain.CurrentDomain.BaseDirectory + $@"Result\{DateTime.Now.ToString("yyyy_MM_dd")}\{DevName}\under" + AppConfiguration.GetAppConfig("LIMIT_SPEED");
-                string truckDir = AppDomain.CurrentDomain.BaseDirectory + $@"Result\{DateTime.Now.ToString("yyyy_MM_dd")}\{DevName}\truck";
+                string dir = AppDomain.CurrentDomain.BaseDirectory + $@"Result\{DateTime.Now.ToString("yyyy_MM_dd")}\{SiteID}";
+                string limitDir = AppDomain.CurrentDomain.BaseDirectory + $@"Result\{DateTime.Now.ToString("yyyy_MM_dd")}\{SiteID}\under" + AppConfiguration.GetAppConfig("LIMIT_SPEED");
+                string truckDir = AppDomain.CurrentDomain.BaseDirectory + $@"Result\{DateTime.Now.ToString("yyyy_MM_dd")}\{SiteID}\truck";
                 string destFileName = "";
                 string strSpeed = receiveData.MetaData.CarSpeed.ToString();
 
@@ -294,7 +316,7 @@ namespace DFSSvr.Model
                 carInfo.LPRCarNum = receiveData.LPRCarNum;
 
                 // For Test
-                GlobalVariable.Instance().JejuWeb.DrawInfoText(carInfo, Site);
+                //GlobalVariable.Instance().JejuWeb.DrawInfoText(carInfo, Site);
 
                 // DB Save
                 if (GlobalVariable.Instance().IsInsertDB)
@@ -304,68 +326,77 @@ namespace DFSSvr.Model
                 if (GlobalVariable.Instance().IsTruckCheck && 
                     GlobalVariable.Instance().JejuWeb != null)
                 {
-                    // 화물차 판별
-                    bool bIsTruck = false;
-
-                    // 번호 인식 한번 더함
-                    GlobalVariable.Instance().JejuWeb.GetLPR(carInfo);
-
-                    if (carInfo.LPRCarNum.Contains("대구"))
+                    if (IsTruckDateTimeCheck() == false)
                     {
-                        carInfo.LPRCarNum = carInfo.LPRCarNum.Replace("대구", "제주");
-                        log.Debug("대구 => 제주 변환");
+                        log.Debug($"{carInfo.LPRCarNum} => 단속시간이 아닙니다.");
+
                     }
-
-                    //if (carInfo.LPRCarNum.Contains("광주"))
-                    //{
-                    //    carInfo.LPRCarNum = carInfo.LPRCarNum.Replace("광주", "제주");
-                    //    log.Debug("광주 => 제주 변환");
-                    //}
-
-                    //if (carInfo.LPRCarNum.Contains("서울"))
-                    //{
-                    //    carInfo.LPRCarNum = carInfo.LPRCarNum.Replace("서울", "제주");
-                    //    log.Debug("서울 => 제주 변환");
-                    //}
-
-                    if (carInfo.LPRCarNum.Contains("세종"))
+                    else
                     {
-                        carInfo.LPRCarNum = carInfo.LPRCarNum.Replace("세종", "제주");
-                        log.Debug("세종 => 제주 변환");
-                    }
 
-                    // 승용 3자리 번호판 제외 (XXX가YYYYY)
-                    if (carInfo.LPRCarNum.Length >= 7 && carInfo.LPRCarNum.Length != 8)
-                    {
-                        string strTmpLPR = carInfo.LPRCarNum.Substring(carInfo.LPRCarNum.Length - 7, 2);
-                        int nTmpLPR = Convert.ToInt32(strTmpLPR);
+                        // 화물차 판별
+                        bool bIsTruck = false;
+
+                        // 번호 인식 한번 더함
+                        GlobalVariable.Instance().JejuWeb.GetLPR(carInfo);
+
+                        if (carInfo.LPRCarNum.Contains("대구"))
+                        {
+                            carInfo.LPRCarNum = carInfo.LPRCarNum.Replace("대구", "제주");
+                            log.Debug("대구 => 제주 변환");
+                        }
+
+                        //if (carInfo.LPRCarNum.Contains("광주"))
+                        //{
+                        //    carInfo.LPRCarNum = carInfo.LPRCarNum.Replace("광주", "제주");
+                        //    log.Debug("광주 => 제주 변환");
+                        //}
+
+                        //if (carInfo.LPRCarNum.Contains("서울"))
+                        //{
+                        //    carInfo.LPRCarNum = carInfo.LPRCarNum.Replace("서울", "제주");
+                        //    log.Debug("서울 => 제주 변환");
+                        //}
+
+                        if (carInfo.LPRCarNum.Contains("세종"))
+                        {
+                            carInfo.LPRCarNum = carInfo.LPRCarNum.Replace("세종", "제주");
+                            log.Debug("세종 => 제주 변환");
+                        }
+
+                        // 승용 3자리 번호판 제외 (XXX가YYYYY)
+                        if (carInfo.LPRCarNum.Length >= 7 && carInfo.LPRCarNum.Length != 8)
+                        {
+                            string strTmpLPR = carInfo.LPRCarNum.Substring(carInfo.LPRCarNum.Length - 7, 2);
+                            int nTmpLPR = Convert.ToInt32(strTmpLPR);
+
+                            // 화물차(특수차 포함) 체크
+                            if (nTmpLPR >= 80 && nTmpLPR <= 99)
+                            {
+                                bIsTruck = true;
+                                string truckFilename = truckDir;
+
+                                truckFilename += $@"\{detectTime.ToString("yyyy_MM_dd_HH_mm_ss_fff")}";
+                                truckFilename += $@"_{strSpeed}_{carInfo.LPRCarNum}.jpg";
+
+                                String strTruckDestLPRFileName = truckFilename.Replace(".jpg", "_LPR.jpg");
+
+                                // 파일 이동
+                                File.Copy(carInfo.BackImagePath, truckFilename);
+                                File.Copy(carInfo.LPRImagePath, strTruckDestLPRFileName);
+
+                                // 차량 이미지 변경
+                                carInfo.BackImagePath = truckFilename;
+                                carInfo.LPRImagePath = strTruckDestLPRFileName;
+                            }
+                        }
 
                         // 화물차(특수차 포함) 체크
-                        if (nTmpLPR >= 80 && nTmpLPR <= 99)
+                        if (bIsTruck)
                         {
-                            bIsTruck = true;
-                            string truckFilename = truckDir;
-
-                            truckFilename += $@"\{detectTime.ToString("yyyy_MM_dd_HH_mm_ss_fff")}";
-                            truckFilename += $@"_{strSpeed}_{carInfo.LPRCarNum}.jpg";
-
-                            String strTruckDestLPRFileName = truckFilename.Replace(".jpg", "_LPR.jpg");
-
-                            // 파일 이동
-                            File.Copy(carInfo.BackImagePath, truckFilename);
-                            File.Copy(carInfo.LPRImagePath, strTruckDestLPRFileName);
-
-                            // 차량 이미지 변경
-                            carInfo.BackImagePath = truckFilename;
-                            carInfo.LPRImagePath = strTruckDestLPRFileName;
+                            // 차적 조회 연계 -> 전광판 전송까지
+                            GlobalVariable.Instance().JejuWeb.DoProcWeb(carInfo, Site);
                         }
-                    }                    
-
-                    // 화물차(특수차 포함) 체크
-                    if (bIsTruck)
-                    {
-                        // 차적 조회 연계 -> 전광판 전송까지
-                        GlobalVariable.Instance().JejuWeb.DoProcWeb(carInfo, Site);
                     }
                 }
                 else

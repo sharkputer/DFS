@@ -197,6 +197,7 @@ namespace DFSSvr.Model
             {
                 if(GlobalVariable.Instance().IsSendLED)
                 {
+                    carInfo.LedSendType = 1; // 화물차 운행제한용 LED 표출
                     site.SendLEDData(carInfo);
 
                     Task<bool> isOk = UploadTruckInfoToWeb(carInfo, site);
@@ -232,7 +233,7 @@ namespace DFSSvr.Model
 
                 graphics.FillRectangle(Brushes.Black, 0, 0, srcImg.Width, srcImg.Height / 10);
 
-                graphics.DrawString($"현장명 : 화물차 4.5톤 이상 운행제한 지역({car.CamName})", font, Brushes.Yellow, new Point(10, 10));
+                graphics.DrawString($"현장명 : 대형차량 통행제한구역 ({car.CamName})", font, Brushes.Yellow, new Point(10, 10));
 
                 int nWidth = srcImg.Width / 3;
                 graphics.DrawString($"단속날짜 : {car.DetectTime.ToString("yyyy-MM-dd")}", font, Brushes.Yellow, new Rectangle(10, 10 + fontSize + 5, nWidth, 40));

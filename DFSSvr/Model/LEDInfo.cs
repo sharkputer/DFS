@@ -31,7 +31,7 @@ namespace DFSSvr.Model
         {
             JObject root = new JObject();
 
-            if (GlobalVariable.Instance().IsTruckCheck)
+            if (GlobalVariable.Instance().IsTruckCheck && carInfo.LedSendType == 1)
             {
                 // Full Color LED ( 차량이미지 표시용)
                 Byte[] imgData = File.ReadAllBytes(carInfo.BackImagePath);
