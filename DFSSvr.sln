@@ -11,6 +11,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RTSP", "..\ictskvideolibs\R
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "libH26xDec", "..\ictskvideolibs\libH26xDec\libH26xDec.vcxproj", "{D886CA33-A3B1-49A5-8C99-12E638038679}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RadarLib", "..\IctSkRadar\RadarLib\RadarLib.csproj", "{FD930D02-7A1E-4011-8112-A0E24662456E}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -67,6 +69,18 @@ Global
 		{D886CA33-A3B1-49A5-8C99-12E638038679}.Release|x64.Build.0 = Release|x64
 		{D886CA33-A3B1-49A5-8C99-12E638038679}.Release|x86.ActiveCfg = Release|Win32
 		{D886CA33-A3B1-49A5-8C99-12E638038679}.Release|x86.Build.0 = Release|Win32
+		{FD930D02-7A1E-4011-8112-A0E24662456E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FD930D02-7A1E-4011-8112-A0E24662456E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FD930D02-7A1E-4011-8112-A0E24662456E}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{FD930D02-7A1E-4011-8112-A0E24662456E}.Debug|x64.Build.0 = Debug|Any CPU
+		{FD930D02-7A1E-4011-8112-A0E24662456E}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{FD930D02-7A1E-4011-8112-A0E24662456E}.Debug|x86.Build.0 = Debug|Any CPU
+		{FD930D02-7A1E-4011-8112-A0E24662456E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FD930D02-7A1E-4011-8112-A0E24662456E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{FD930D02-7A1E-4011-8112-A0E24662456E}.Release|x64.ActiveCfg = Release|Any CPU
+		{FD930D02-7A1E-4011-8112-A0E24662456E}.Release|x64.Build.0 = Release|Any CPU
+		{FD930D02-7A1E-4011-8112-A0E24662456E}.Release|x86.ActiveCfg = Release|Any CPU
+		{FD930D02-7A1E-4011-8112-A0E24662456E}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

@@ -27,6 +27,8 @@ namespace DFSSvr
 
         public MainWindow()
         {
+            StyleManager.ApplicationTheme = new GreenTheme();
+
             InitPalette();
             InitFont();
 

@@ -32,6 +32,8 @@ namespace DFSSvr.Model
         public string TruckWebIP { set; get; }      // 서버 IP
         public string TruckWebPort { set; get; }    // 서버 Port
 
+        public bool IsCheckDetectLimitTime { set; get; }
+
         public enum SendMethod
         {
             Get,
@@ -118,6 +120,8 @@ namespace DFSSvr.Model
 
             LA = (AppConfiguration.GetAppConfig("LA") == null ? "" : AppConfiguration.GetAppConfig("LA"));
             LO = (AppConfiguration.GetAppConfig("LO") == null ? "" : AppConfiguration.GetAppConfig("LO"));
+
+             IsCheckDetectLimitTime = (AppConfiguration.GetAppConfig("IsCheckDetectLimitTime") == null ? true : Convert.ToBoolean(AppConfiguration.GetAppConfig("IsCheckDetectLimitTime").ToString()));
         }
 
         public string GetQueryString()
