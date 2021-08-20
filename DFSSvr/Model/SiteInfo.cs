@@ -39,7 +39,7 @@ namespace DFSSvr.Model
         public ObservableCollection<LEDInfo> LedList { set; get; }
         public ObservableCollection<DeviceInfo> DeviceList { set; get; }
         public CameraInfo CamInfo { set; get; }
-        public RidarInfo Ridar { set; get; }
+        public RadarInfo Radar { set; get; }
         
         public SiteInfo(String strSiteID)
         {
@@ -94,9 +94,9 @@ namespace DFSSvr.Model
                 CamInfo.ConnectLPR();
             }
 
-            if (Ridar != null)
+            if (Radar != null)
             {
-                Ridar.Connect();
+                Radar.Connect();
             }
         }
 
@@ -110,10 +110,10 @@ namespace DFSSvr.Model
                 GlobalVariable.Instance().ExecuteQuery(strQuery);
             }
 
-            if(Ridar != null)
+            if(Radar != null)
             {
-                Ridar.CheckStatus();
-                String strQuery = Ridar.MakeUpdateStatusQuery();
+                Radar.CheckStatus();
+                String strQuery = Radar.MakeUpdateStatusQuery();
 
                 GlobalVariable.Instance().ExecuteQuery(strQuery);
             }

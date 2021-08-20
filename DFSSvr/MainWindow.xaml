@@ -107,7 +107,7 @@
                                  AutoGenerateColumns="False" 
                                  IsReadOnly="True"
                                  ItemsSource="{Binding DetectCars}"
-                                 SelectedItem="{Binding CurSelCarInfo}" IsScrolling="True" 
+                                 SelectedItem="{Binding CurSelCarInfo}"
                                  ScrollViewer.HorizontalScrollBarVisibility="Visible" 
                                  ScrollViewer.VerticalScrollBarVisibility="Visible">
                 <telerik:RadGridView.Columns>

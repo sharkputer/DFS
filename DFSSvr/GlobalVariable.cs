@@ -87,7 +87,7 @@ namespace DFSSvr
         //==============================================================================
         public bool IsTruckCheck { set; get; }
         public TruckWeb JejuWeb { set; get; }
-
+       
         #endregion
 
         public GlobalVariable()
@@ -126,9 +126,9 @@ namespace DFSSvr
             //< add key = "Limit_Speed" value = "30" />
             ShowLimitNum = (AppConfiguration.GetAppConfig("Show_Limit_Num") == null ? 30 : AppConfiguration.GetAppConfig("Show_Limit_Num").ToInt());
             LimitSpeed = (AppConfiguration.GetAppConfig("Limit_Speed") == null ? 30 : AppConfiguration.GetAppConfig("Limit_Speed").ToInt());
-            IsInsertDB = (AppConfiguration.GetAppConfig("IsInsertDB") == null ? true : Convert.ToBoolean(AppConfiguration.GetAppConfig("IsInsertDB").ToString()));
+            IsInsertDB = (AppConfiguration.GetAppConfig("IsInsertDB") == null ? false : Convert.ToBoolean(AppConfiguration.GetAppConfig("IsInsertDB").ToString()));
             IsSendLED = (AppConfiguration.GetAppConfig("IsSendLED") == null ? true : Convert.ToBoolean(AppConfiguration.GetAppConfig("IsSendLED").ToString()));
-            IsUploadDB = (AppConfiguration.GetAppConfig("IsUploadDB") == null ? true : Convert.ToBoolean(AppConfiguration.GetAppConfig("IsUploadDB").ToString()));
+            IsUploadDB = (AppConfiguration.GetAppConfig("IsUploadDB") == null ? false : Convert.ToBoolean(AppConfiguration.GetAppConfig("IsUploadDB").ToString()));
             SaveDays = (AppConfiguration.GetAppConfig("Save_Days") == null ? 1 : AppConfiguration.GetAppConfig("Save_Days").ToInt());
 
             //==============================================================================
@@ -342,8 +342,8 @@ namespace DFSSvr
                             }
                             else if (strDevType == "022")   // 레이더
                             {
-                                dev = new RidarInfo();
-                                site.Ridar = (RidarInfo)dev;
+                                dev = new RadarInfo();
+                                site.Radar = (RadarInfo)dev;
                             }
 
                             if (dev == null)

@@ -1,0 +1,83 @@
+﻿using RadarLib;
+using RadarLib.Model;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using log4net;
+
+namespace DFSSvr.Model
+{
+    public class RadarInfo : DeviceInfo
+    {
+        private readonly ILog log = LogManager.GetLogger(typeof(RadarInfo));
+
+        #region [ Field ]
+        public LiveSecuRadar Radar { set; get; }
+        public bool IsConnected { set; get; }
+
+        public string TargetSpeed { set; get; }
+
+        #endregion
+
+        public RadarInfo()
+        {
+            Radar = new LiveSecuRadar();
+        }
+
+        public void Connect()
+        {
+            Radar.onStatusChanged += OnStatusChanged;
+            Radar.onReceiveDataCallback += OnRecvData;
+
+            Radar.ConnectRadar(IP, Port, LvscRadarConnectType.Ls2dr);
+        }
+
+        public void Disconnect()
+        {
+            Radar.onStatusChanged -= OnStatusChanged;
+            Radar.onReceiveDataCallback -= OnRecvData;
+
+            Radar.DisconnectRadar();            
+        }
+
+        private void OnStatusChanged(bool isConnect)
+        {
+            IsConnected = isConnect;
+        }
+
+        private void OnRecvData(RadarObjectDetectInfo data)
+        {
+            try
+            {
+                if (data is null)
+                {
+                    return;
+                }
+
+                if (data.TargetSpeed is null)
+                {
+                    return;
+                }
+
+                if (data.Direction.Equals("None") || data.TargetSpeed.Equals("0"))
+                {
+                    return;
+                }
+
+                if(data.Direction == RadarDir.Comming)
+                {
+                    TargetSpeed = data.TargetSpeed;
+                    LastRecvTime = DateTime.Now;
+                }
+                
+            }
+            catch (Exception ex)
+            {
+                log.Error(ex.Message);
+                return;
+            }
+        }
+    }
+}

@@ -229,6 +229,9 @@ namespace DFSSvr.Model
 
         private bool IsTruckDateTimeCheck()
         {
+            if (GlobalVariable.Instance().JejuWeb.IsCheckDetectLimitTime == false)
+                return true;
+
             if (DateTime.Now.DayOfWeek == DayOfWeek.Saturday ||
                 DateTime.Now.DayOfWeek == DayOfWeek.Sunday)
                 return false;
