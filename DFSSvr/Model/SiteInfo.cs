@@ -138,5 +138,15 @@ namespace DFSSvr.Model
                 led.SendLEDData(carInfo);
             }
         }
+
+        public void SendLEDRadarData(int carspeed)
+        {
+            log.Debug($"send led radar data -> {carspeed}");
+
+            foreach (LEDInfo led in LedList)
+            {
+                led.SendLEDRadarData(carspeed);
+            }
+        }
     }
 }

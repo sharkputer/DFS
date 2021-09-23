@@ -340,7 +340,7 @@ namespace DFSSvr
                                 dev = new LEDInfo();
                                 site.LedList.Add((LEDInfo)dev);
                             }
-                            else if (strDevType == "022")   // 레이더
+                            else if (strDevType == "027")   // 레이더
                             {
                                 dev = new RadarInfo();
                                 site.Radar = (RadarInfo)dev;

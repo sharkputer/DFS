@@ -98,6 +98,54 @@ namespace DFSSvr.Model
             return root.ToString(Newtonsoft.Json.Formatting.Indented);
         }
 
+        /// <summary>
+        /// Radar용 json
+        /// </summary>
+        /// <param name="carspeed"></param>
+        /// <returns></returns>
+        public String MakeJsonData(int carspeed)
+        {
+            JObject root = new JObject();
+
+            JObject obj = new JObject();
+
+            obj.Add("Road_speed", carspeed);
+
+            JArray jArray = new JArray();
+            jArray.Add(obj);
+            root.Add("Road", jArray);
+
+            return root.ToString(Newtonsoft.Json.Formatting.Indented);
+
+        }
+
+        public async void SendLEDRadarData(int carspeed)
+        {
+            String ret = "";
+
+            try
+            {
+                String strSendData = MakeJsonData(carspeed);
+
+                string strUri = $"http://{IP}:{Port}";
+
+                using (MyWebClient client = new MyWebClient())
+                {
+                    client.Headers[HttpRequestHeader.ContentType] = "application/json; charset=utf-8";
+                    client.TimeOut = 3000;
+
+                    ret = await client.UploadStringTaskAsync(new Uri(strUri), strSendData);
+                }
+
+                log.Debug($"[전광판 레이더 데이터 전송] - {strUri} : {ret}");
+            }
+            catch (Exception ex)
+            {
+                log.Error("[SendLEDData] Exception ==> " + ex.Message);
+                return;
+            }
+
+        }
 
         public async void SendLEDData(DetectCarInfo carInfo)
         {

@@ -69,6 +69,16 @@ namespace DFSSvr.Model
                 if(data.Direction == RadarDir.Comming)
                 {
                     TargetSpeed = data.TargetSpeed;
+
+                    try
+                    {
+                        int speed = int.Parse(TargetSpeed);
+                        Site.SendLEDRadarData(speed);
+
+                    }
+                    catch { }
+
+
                     LastRecvTime = DateTime.Now;
                 }
                 
