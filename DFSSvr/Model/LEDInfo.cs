@@ -60,8 +60,13 @@ namespace DFSSvr.Model
                 //String strCarNum = Encoding.GetEncoding("euc-kr").GetString(Encoding.GetEncoding("euc-kr").GetBytes(carInfo.LPRCarNum));
                 String strTmpCarNum = carInfo.LPRCarNum;
 
+                //// 번호앞자리 XX 표시 
+                //strTmpCarNum = "xx" + strTmpCarNum.Substring(strTmpCarNum.Length - 5, 1) + "xx" + strTmpCarNum.Substring(strTmpCarNum.Length - 2);
+                //String strCarNum = Convert.ToBase64String(Encoding.Default.GetBytes(strTmpCarNum));
+
                 // 번호앞자리 XX 표시 
-                strTmpCarNum = "xx" + strTmpCarNum.Substring(strTmpCarNum.Length - 5, 1) + "xx" + strTmpCarNum.Substring(strTmpCarNum.Length - 2);
+                //strTmpCarNum = "xx" + strTmpCarNum.Substring(strTmpCarNum.Length - 5, 1) + "xx" + strTmpCarNum.Substring(strTmpCarNum.Length - 2);
+                strTmpCarNum = "xx" + strTmpCarNum.Substring(strTmpCarNum.Length - 5);
                 String strCarNum = Convert.ToBase64String(Encoding.Default.GetBytes(strTmpCarNum));
 
                 obj.Add("Road_pic", strEncode);
