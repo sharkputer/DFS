@@ -258,6 +258,30 @@ namespace DFSSvr.Model
 
             try
             {
+                /// Radar에서 속도를 얻을 때까지 대기
+                /// 
+
+                int WaitSec = 3;
+                DateTime DateThreshold = DateTime.Now.AddSeconds(WaitSec);
+
+                Site.Radar.TargetSpeed = "0";
+
+                while (Site.Radar.TargetSpeed == "0")
+                {
+                    if (DateTime.Compare(DateThreshold, DateTime.Now) < 0)
+                    {
+                        return;
+                    }
+                    Thread.Sleep(100);
+                }
+
+                try
+                {
+                    receiveData.MetaData.CarSpeed = short.Parse(Site.Radar.TargetSpeed);
+                }
+                catch { return; }
+                
+
                 //==============================================================================
                 // ==> Data 만들기
                 //==============================================================================
