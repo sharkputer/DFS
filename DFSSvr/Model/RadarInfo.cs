@@ -65,10 +65,12 @@ namespace DFSSvr.Model
                 {
                     return;
                 }
+                
 
-                if(data.Direction == RadarDir.Comming)
+                if (data.Direction == RadarDir.Comming)
                 {
                     TargetSpeed = data.TargetSpeed;
+                    Site.OperMsg = $"Radar 방향 -> Comming, 속도 -> {TargetSpeed}";
 
                     try
                     {
