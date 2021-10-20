@@ -6,6 +6,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using log4net;
+using IctSkCommon.Utils;
 
 namespace DFSSvr.Model
 {
@@ -87,7 +88,7 @@ namespace DFSSvr.Model
             }
             catch (Exception ex)
             {
-                log.Error(ex.Message);
+                LogFile.WriteLog(ex.Message);
                 return;
             }
         }

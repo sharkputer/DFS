@@ -1,5 +1,6 @@
 ﻿using DFSSvr.Web;
 using IctSkCommon;
+using IctSkCommon.Utils;
 using log4net;
 using System;
 using System.Collections.Generic;
@@ -79,7 +80,7 @@ namespace DFSSvr.Model
             }
             catch (Exception ex)
             {
-                log.Error($"[SendJsonData] uri={uri} => {ex.Message}");
+                LogFile.WriteLog($"[SendJsonData] uri={uri} => {ex.Message}");
                 return "";
             }
 
@@ -131,7 +132,7 @@ namespace DFSSvr.Model
 
         public void SendLEDData(DetectCarInfo carInfo)
         {
-            log.Debug($"send led data -> {carInfo.LPRCarNum}");
+            LogFile.WriteLog($"send led data -> {carInfo.LPRCarNum}");
 
             foreach (LEDInfo led in LedList)
             {
@@ -141,7 +142,7 @@ namespace DFSSvr.Model
 
         public void SendLEDRadarData(int carspeed)
         {
-            log.Debug($"send led radar data -> {carspeed}");
+            LogFile.WriteLog($"send led radar data -> {carspeed}");
 
             foreach (LEDInfo led in LedList)
             {

@@ -21,10 +21,42 @@ namespace DFSSvr.Model
         private bool _bIsThreadContinue = false;
         private Thread WorkerThread = null;
         AutoResetEvent _threadEvent = new AutoResetEvent(false);
-        List<LPRData> _LPRInfoList = new List<LPRData>();
+        //List<LPRData> _LPRInfoList = new List<LPRData>();
         private AsyncLPRSock ClientSock = null;
 
         DispatcherTimer _connectCheckTimer = null;
+
+        #region [LPRInfoList]
+
+        Queue<LPRData> _LPRInfoList = new Queue<LPRData>();
+
+        object lockLPRInfoList = new object();
+
+        LPRData DequeueLPRList()
+        {
+            lock(lockLPRInfoList)
+            {
+                return _LPRInfoList.Dequeue();
+            }
+        }
+
+        void EnqueueLPRList(LPRData data)
+        {
+            lock(lockLPRInfoList)
+            {
+                _LPRInfoList.Enqueue(data);
+            }
+        }
+
+        int CountLPRList()
+        {
+            lock (lockLPRInfoList)
+            {
+                return _LPRInfoList.Count;
+            }
+        }
+
+        #endregion
 
         #endregion
 
@@ -80,7 +112,7 @@ namespace DFSSvr.Model
 
             if (ts.TotalSeconds > 180)
             {
-                log.Debug($"[{DevName}] - 지정시간동안 데이터가 들어오지 않아 재접속을 수행합니다.");
+                LogFile.WriteLog($"[{DevName}] - 지정시간동안 데이터가 들어오지 않아 재접속을 수행합니다.");
 
                 // 3분 동안 들어온 LPR 데이터가 없으면 재접속 한다.
                 ReconnectSock();
@@ -124,7 +156,7 @@ namespace DFSSvr.Model
                 if (receiveData.Command == -30719)
                 {
                     receiveData.CamName = DevName;
-                    _LPRInfoList.Add(receiveData);
+                    EnqueueLPRList(receiveData);
                     _threadEvent.Set();
                     LastRecvTime = DateTime.Now;
                 }
@@ -132,7 +164,7 @@ namespace DFSSvr.Model
                 {
                     // Logon Message
                     // Do Nothing
-                    log.Debug("Login 정보를 수신했습니다");
+                    LogFile.WriteLog("Login 정보를 수신했습니다");
                 }
 
                 //LastRecvTime = DateTime.Now;
@@ -141,14 +173,14 @@ namespace DFSSvr.Model
 
         void ClientSock_OnDisconnect(AsyncLPRSock sender)
         {
-            log.Debug("LPR Socket Disconnect!!!");
+            LogFile.WriteLog("LPR Socket Disconnect!!!");
 
             ClientSock.Login(UserID, UserPwd);
         }
 
         void ClientSock_OnConnect(AsyncLPRSock sender, bool connected)
         {
-            log.Debug("LPR Socket Connect!!!");
+            LogFile.WriteLog("LPR Socket Connect!!!");
 
             ClientSock.Login(UserID, UserPwd);
         }
@@ -164,10 +196,9 @@ namespace DFSSvr.Model
                 if (_bIsThreadContinue == false)
                     break;
 
-                int nCount = 0;
-                while ((nCount = _LPRInfoList.Count) > 0)
+                while (CountLPRList() > 0) 
                 {
-                    LPRData receiveData = _LPRInfoList[0];
+                    LPRData receiveData = DequeueLPRList();
 
                     // Parse Data
                     receiveData.DataParse(receiveData.Data, receiveData.DataSize - 2);
@@ -222,7 +253,7 @@ namespace DFSSvr.Model
                     #endregion
                     DoProcRun(receiveData);
 
-                    _LPRInfoList.RemoveAt(0);
+                    //_LPRInfoList.RemoveAt(0);
                 }
             }
         }
@@ -258,43 +289,24 @@ namespace DFSSvr.Model
 
             try
             {
-                /// Radar에서 속도를 얻을 때까지 대기
-                /// 
 
-                int WaitMilliSec = 1000;
-                DateTime DateThreshold = DateTime.Now.AddMilliseconds(WaitMilliSec);
-
-                Site.Radar.TargetSpeed = "0";
                 int NowSpeed = 0;
 
-                while (true)
+                try
                 {
-                    try
-                    {
-                        NowSpeed = int.Parse(Site.Radar.TargetSpeed);
-                    }
-                    catch
-                    {
-                        NowSpeed = 0;
-                    }
-
-
-                    if (NowSpeed > 0)
-                    {
-                        break;
-                    }
-
-                    if (DateTime.Compare(DateThreshold, DateTime.Now) < 0)
-                    {
-                        return;
-                    }
-                   
-                    Thread.Sleep(5);
+                    NowSpeed = int.Parse(Site.Radar.TargetSpeed);
+                }
+                catch
+                {
+                    NowSpeed = 0;
                 }
 
                 receiveData.MetaData.CarSpeed = (short)NowSpeed;
 
-                
+                if (NowSpeed == 0)
+                {
+                    return;
+                }
 
                 //==============================================================================
                 // ==> Data 만들기
@@ -369,7 +381,7 @@ namespace DFSSvr.Model
                 {
                     if (IsTruckDateTimeCheck() == false)
                     {
-                        log.Debug($"{carInfo.LPRCarNum} => 단속시간이 아닙니다.");
+                        LogFile.WriteLog($"{carInfo.LPRCarNum} => 단속시간이 아닙니다.");
 
                     }
                     else
@@ -384,25 +396,25 @@ namespace DFSSvr.Model
                         if (carInfo.LPRCarNum.Contains("대구"))
                         {
                             carInfo.LPRCarNum = carInfo.LPRCarNum.Replace("대구", "제주");
-                            log.Debug("대구 => 제주 변환");
+                            LogFile.WriteLog("대구 => 제주 변환");
                         }
 
                         //if (carInfo.LPRCarNum.Contains("광주"))
                         //{
                         //    carInfo.LPRCarNum = carInfo.LPRCarNum.Replace("광주", "제주");
-                        //    log.Debug("광주 => 제주 변환");
+                        //    LogFile.WriteLog("광주 => 제주 변환");
                         //}
 
                         //if (carInfo.LPRCarNum.Contains("서울"))
                         //{
                         //    carInfo.LPRCarNum = carInfo.LPRCarNum.Replace("서울", "제주");
-                        //    log.Debug("서울 => 제주 변환");
+                        //    LogFile.WriteLog("서울 => 제주 변환");
                         //}
 
                         if (carInfo.LPRCarNum.Contains("세종"))
                         {
                             carInfo.LPRCarNum = carInfo.LPRCarNum.Replace("세종", "제주");
-                            log.Debug("세종 => 제주 변환");
+                            LogFile.WriteLog("세종 => 제주 변환");
                         }
 
                         // 승용 3자리 번호판 제외 (XXX가YYYYY)
@@ -458,7 +470,7 @@ namespace DFSSvr.Model
             }
             catch( Exception ex)
             {
-                log.Error(ex.Message);
+                LogFile.WriteLog(ex.Message);
                 return;
             }
         }
@@ -500,7 +512,7 @@ namespace DFSSvr.Model
             }
             catch (Exception ex)
             {
-                log.Error("[UploadDFSData] Exception ==> " + ex.Message);
+                LogFile.WriteLog("[UploadDFSData] Exception ==> " + ex.Message);
                 return;
             }
 

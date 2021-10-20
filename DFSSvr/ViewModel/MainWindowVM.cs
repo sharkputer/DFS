@@ -1,5 +1,6 @@
 ﻿using DFSSvr.Model;
 using IctSkCommon;
+using IctSkCommon.Utils;
 using log4net;
 using System;
 using System.Collections.Generic;
@@ -121,7 +122,7 @@ namespace DFSSvr.ViewModel
                 }
                 catch(Exception ex)
                 {
-                    log.Error(ex.Message);
+                    LogFile.WriteLog(ex.Message);
                     return;
                 }
                 
@@ -192,9 +193,9 @@ namespace DFSSvr.ViewModel
 
         public async void DeleteOldFolder()
         {
-            log.Debug("=====================================================");
-            log.Debug("이전 데이터 삭제 시작");
-            log.Debug("=====================================================");
+            LogFile.WriteLog("=====================================================");
+            LogFile.WriteLog("이전 데이터 삭제 시작");
+            LogFile.WriteLog("=====================================================");
 
             await Task.Run(() =>
             {
@@ -219,16 +220,16 @@ namespace DFSSvr.ViewModel
                         }
                         catch (Exception ex)
                         {
-                            log.Error(ex.Message);
+                            LogFile.WriteLog(ex.Message);
                             return;
                         }
                     }
                 }
             });
 
-            log.Debug("=====================================================");
-            log.Debug("이전 데이터 삭제 종료");
-            log.Debug("=====================================================");
+            LogFile.WriteLog("=====================================================");
+            LogFile.WriteLog("이전 데이터 삭제 종료");
+            LogFile.WriteLog("=====================================================");
 
             return;
         }
