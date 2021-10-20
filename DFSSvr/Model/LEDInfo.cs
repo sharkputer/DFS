@@ -1,4 +1,5 @@
 ﻿using DFSSvr.Web;
+using IctSkCommon.Utils;
 using log4net;
 using Newtonsoft.Json.Linq;
 using System;
@@ -142,11 +143,11 @@ namespace DFSSvr.Model
                     ret = await client.UploadStringTaskAsync(new Uri(strUri), strSendData);
                 }
 
-                log.Debug($"[전광판 레이더 데이터 전송] - {strUri} : {ret}");
+                LogFile.WriteLog($"[전광판 레이더 데이터 전송] - {strUri} : {ret}");
             }
             catch (Exception ex)
             {
-                log.Error("[SendLEDData] Exception ==> " + ex.Message);
+                LogFile.WriteLog("[SendLEDData] Exception ==> " + ex.Message);
                 return;
             }
 
@@ -175,11 +176,11 @@ namespace DFSSvr.Model
                     ret = await client.UploadStringTaskAsync(new Uri(strUri), strSendData);
                 }
 
-                log.Debug($"[전광판전송] - {strUri} : {ret}");
+                LogFile.WriteLog($"[전광판전송] - {strUri} : {ret}");
             }
             catch (Exception ex)
             {
-                log.Error("[SendLEDData] Exception ==> " + ex.Message);
+                LogFile.WriteLog("[SendLEDData] Exception ==> " + ex.Message);
                 return;
             }
 

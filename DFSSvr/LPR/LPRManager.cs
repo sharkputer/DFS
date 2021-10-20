@@ -8,6 +8,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Telerik.Windows.Controls;
+using IctSkCommon.Utils;
 
 namespace DFSSvr.LPR
 {
@@ -33,7 +34,7 @@ namespace DFSSvr.LPR
                 {
                     if (nOpenRes == 0)
                     {
-                        log.Error("번호판인식모듈 초기화 실패!\r\n\r\n동일한 증상이 반복될 경우, 모듈 공급자에게 문의하세요!!");
+                        LogFile.WriteLog("번호판인식모듈 초기화 실패!\r\n\r\n동일한 증상이 반복될 경우, 모듈 공급자에게 문의하세요!!");
                         RadWindow.Alert("번호판인식모듈 초기화 실패!\r\n\r\n동일한 증상이 반복될 경우, 모듈 공급자에게 문의하세요!!");
                         return nOpenRes;
                     }
@@ -74,17 +75,17 @@ namespace DFSSvr.LPR
                 string CarNum = new string(pNums);
                 CarNum = CarNum.Replace("\0", "");
 
-                log.Debug($"Src LPR = {detect.LPRCarNum} => Dst LPR = {CarNum}");
+                LogFile.WriteLog($"Src LPR = {detect.LPRCarNum} => Dst LPR = {CarNum}");
 
                 if (detect.LPRCarNum != CarNum)
                 {
-                    log.Debug($"Change LPR Result = {detect.LPRCarNum} => {CarNum}");
+                    LogFile.WriteLog($"Change LPR Result = {detect.LPRCarNum} => {CarNum}");
                     detect.LPRCarNum = CarNum;
                 }
             }
             else
             {
-                log.Debug("Re RecogLPR = Fail!!");
+                LogFile.WriteLog("Re RecogLPR = Fail!!");
             }
             return;
         }

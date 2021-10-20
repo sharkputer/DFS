@@ -10,6 +10,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using Telerik.Windows.Controls;
+using IctSkCommon.Utils;
 
 namespace DFSSvr
 {
@@ -28,7 +29,7 @@ namespace DFSSvr
             string mutexName = "DFSSvr";
             bool isCreatedNew = false;
 
-            log.Info("프로그램을 시작 합니다.");
+            LogFile.WriteLog("프로그램을 시작 합니다.");
 
             try
             {
@@ -43,7 +44,7 @@ namespace DFSSvr
                 }
                 else
                 {
-                    log.Error("이미 프로그램이 실행 중 입니다.");
+                    LogFile.WriteLog("이미 프로그램이 실행 중 입니다.");
                     RadWindow.Alert("이미 프로그램이 실행중 입니다.");
 
                     Application.Current.Shutdown();
@@ -51,7 +52,7 @@ namespace DFSSvr
             }
             catch (Exception ex)
             {
-                log.Error(ex);
+                LogFile.WriteLog(ex.Message);
                 Application.Current.Shutdown();
             }
 
@@ -61,7 +62,7 @@ namespace DFSSvr
 
         private void Dispatcher_UnhandledException(object sender, System.Windows.Threading.DispatcherUnhandledExceptionEventArgs e)
         {
-            log.Fatal(e.Exception);
+            LogFile.WriteLog(e.Exception.Message);
             e.Handled = true;
         }
 

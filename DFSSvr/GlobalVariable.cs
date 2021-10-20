@@ -11,6 +11,7 @@ using System.Threading.Tasks;
 using DFSSvr.Web;
 using System.Net;
 using IctSkCommon;
+using IctSkCommon.Utils;
 
 namespace DFSSvr
 {
@@ -97,7 +98,7 @@ namespace DFSSvr
 
         public void Init()
         {
-            log.Debug("DFS 프로그램을 시작합니다.");
+            LogFile.WriteLog("DFS 프로그램을 시작합니다.");
 
             DBInfo.LoadDBInfo();
 
@@ -194,7 +195,7 @@ namespace DFSSvr
             }
             catch (Exception ex)
             {
-                log.Error($"DB exception ==> {ex.Message}");
+                LogFile.WriteLog($"DB exception ==> {ex.Message}");
                 return null;
             }
 
@@ -212,7 +213,7 @@ namespace DFSSvr
             }
 
             DFSServer.IDx = Convert.ToInt32(DFSServerId);
-            log.Debug($"DFS Server ID = {DFSServer.IDx}");
+            LogFile.WriteLog($"DFS Server ID = {DFSServer.IDx}");
 
             String PlatformServerID = (AppConfiguration.GetAppConfig("Platform_Server_ID") == null ? "0" : AppConfiguration.GetAppConfig("Platform_Server_ID"));
             PlatformServer = GetServerInfo(PlatformServerID);
@@ -225,7 +226,7 @@ namespace DFSSvr
             }
 
             PlatformServer.IDx = Convert.ToInt32(PlatformServerID);
-            log.Debug($"Platform Server ID = {PlatformServer.IDx}");
+            LogFile.WriteLog($"Platform Server ID = {PlatformServer.IDx}");
 
 
             String ImageServerID = (AppConfiguration.GetAppConfig("Image_Server_ID") == null ? "0" : AppConfiguration.GetAppConfig("Image_Server_ID"));
@@ -239,7 +240,7 @@ namespace DFSSvr
             }
 
             ImageServer.IDx = Convert.ToInt32(ImageServerID);
-            log.Debug($"Image Server ID = {ImageServer.IDx}");
+            LogFile.WriteLog($"Image Server ID = {ImageServer.IDx}");
 
             String LedServerIP = (AppConfiguration.GetAppConfig("LED_Server_IP") == null ? "127.0.0.1" : AppConfiguration.GetAppConfig("LED_Server_IP"));
             String LedServerPort = (AppConfiguration.GetAppConfig("LED_Server_Port") == null ? "4574" : AppConfiguration.GetAppConfig("LED_Server_Port"));
@@ -247,8 +248,8 @@ namespace DFSSvr
             LedServer.IP = LedServerIP;
             LedServer.Port = Convert.ToInt32(LedServerPort);
 
-            log.Debug($"Led Server IP = {LedServer.IP}");
-            log.Debug($"Led Server Port = {LedServer.Port}");
+            LogFile.WriteLog($"Led Server IP = {LedServer.IP}");
+            LogFile.WriteLog($"Led Server Port = {LedServer.Port}");
         }
 
         public void LoadDFSSiteInfo()
@@ -295,7 +296,7 @@ namespace DFSSvr
             }
             catch (Exception ex)
             {
-                log.Error($"DB exception ==> {ex.Message}");
+                LogFile.WriteLog($"DB exception ==> {ex.Message}");
                 return;
             }
         }
@@ -374,7 +375,7 @@ namespace DFSSvr
             }
             catch (Exception ex)
             {
-                log.Error($"DB exception ==> {ex.Message}");
+                LogFile.WriteLog($"DB exception ==> {ex.Message}");
                 return;
             }
         }
@@ -403,7 +404,7 @@ namespace DFSSvr
             }
             catch (Exception ex)
             {
-                log.Error($"query ===> {strQuery} : {ex.Message}");
+                LogFile.WriteLog($"query ===> {strQuery} : {ex.Message}");
                 return 0;
             }
 

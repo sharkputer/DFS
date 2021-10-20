@@ -93,7 +93,7 @@ namespace DFSSvr.Model
             }
             catch (Exception ex)
             {
-                log.Error($"DB exception ==> {ex.Message}");
+                LogFile.WriteLog($"DB exception ==> {ex.Message}");
                 return;
             }
         }

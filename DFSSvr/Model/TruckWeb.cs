@@ -10,6 +10,7 @@ using System.Threading.Tasks;
 using DFSSvr.LPR;
 using DFSSvr.Web;
 using IctSkCommon;
+using IctSkCommon.Utils;
 using log4net;
 using Newtonsoft.Json.Linq;
 
@@ -166,7 +167,7 @@ namespace DFSSvr.Model
                         Encoding.Convert(Encoding.UTF8, Encoding.GetEncoding("euc-kr"), byRet)
                     );
 
-                    log.Debug($"[{siteInfo.SiteName} - {carInfo.LPRCarNum}] : 차적조회 Log => {ret}");
+                    LogFile.WriteLog($"[{siteInfo.SiteName} - {carInfo.LPRCarNum}] : 차적조회 Log => {ret}");
 
                 }
 
@@ -182,8 +183,8 @@ namespace DFSSvr.Model
             }
             catch (Exception ex)
             {
-                log.Debug($"request={strUri}");
-                log.Error(ex.Message);
+                LogFile.WriteLog($"request={strUri}");
+                LogFile.WriteLog(ex.Message);
                 return -1;
             }
 
@@ -248,7 +249,7 @@ namespace DFSSvr.Model
             }
             catch (Exception ex)
             {
-                log.Error(ex.Message);
+                LogFile.WriteLog(ex.Message);
                 return "";
             }
 
@@ -300,7 +301,7 @@ namespace DFSSvr.Model
                 strUri += $"&VHCLENO={WebUtility.UrlEncode(carInfo.LPRCarNum)}";
                 strUri += $"&RCEPT_DT={carInfo.DetectTime.ToString("yyyyMMddHHmm")}";
 
-                log.Debug($"Upload Request={strUri}");
+                LogFile.WriteLog($"Upload Request={strUri}");
                 
                 using (MyWebClient client = new MyWebClient())
                 {
@@ -314,7 +315,7 @@ namespace DFSSvr.Model
                         Encoding.Convert(Encoding.UTF8, Encoding.GetEncoding("euc-kr"), ret)
                     );
 
-                    log.Debug($"[{siteInfo.SiteName} - {carInfo.LPRCarNum}] : 단속 Upload Log => {strRet}");
+                    LogFile.WriteLog($"[{siteInfo.SiteName} - {carInfo.LPRCarNum}] : 단속 Upload Log => {strRet}");
 
 
                     JObject obj = JObject.Parse(strRet);
@@ -325,8 +326,8 @@ namespace DFSSvr.Model
             }
             catch (Exception ex)
             {
-                log.Debug($"request={strUri}");
-                log.Error(ex.Message);
+                LogFile.WriteLog($"request={strUri}");
+                LogFile.WriteLog(ex.Message);
                 return false;
             }
 

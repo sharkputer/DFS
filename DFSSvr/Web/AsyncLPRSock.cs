@@ -1,4 +1,5 @@
 ﻿using DFSSvr.Model;
+using IctSkCommon.Utils;
 using log4net;
 using Newtonsoft.Json.Linq;
 using System;
@@ -149,7 +150,7 @@ namespace DFSSvr.Web
 
                             if (offset < bytesRead)
                             {
-                                log.Error("----> OverFlow !!!!!!");
+                                LogFile.WriteLog("----> OverFlow !!!!!!");
                             }
                         }
                         else if (LprData.DataSize > bytesRead)
@@ -301,7 +302,7 @@ namespace DFSSvr.Web
                 }
                 catch (Exception e)
                 {
-                    log.Error(e.Message);
+                    LogFile.WriteLog(e.Message);
 
                     if (OnDisconnect != null)
                     {
