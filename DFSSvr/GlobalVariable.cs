@@ -400,11 +400,12 @@ namespace DFSSvr
                     conn.Open();
                     MySqlCommand cmd = new MySqlCommand(@strQuery, conn);
                     ret = cmd.ExecuteNonQuery();
+                    LogFile.WriteLog($"Query Result : {ret} ===> {strQuery}");
                 }
             }
             catch (Exception ex)
             {
-                LogFile.WriteLog($"query ===> {strQuery} : {ex.Message}");
+                LogFile.WriteLog($"Query Falied ===> {strQuery} : {ex.Message}");
                 return 0;
             }
 
