@@ -37,6 +37,17 @@ namespace DFSSvr
 
                 if (isCreatedNew)
                 {
+                    //if (Security.License.IsCorrectMac("ictsk@4574"))
+                    //{
+                    //    GlobalVariable.Instance().Init();
+
+                    //    new MainWindow().Show();
+                    //    base.OnStartup(e);
+                    //}
+                    //else
+                    //{
+                    //    RadWindow.Alert("라이센스 값이 올바르지 않습니다.");
+                    //}
                     GlobalVariable.Instance().Init();
 
                     new MainWindow().Show();
