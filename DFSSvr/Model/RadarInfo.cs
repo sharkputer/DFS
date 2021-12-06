@@ -19,12 +19,19 @@ namespace DFSSvr.Model
         public bool IsConnected { set; get; }
 
         public string TargetSpeed { set; get; }
+        public int FixSpeed { get; set; }
+        public int MaxSpeed { get; set; }
+
+        public int RadarGetTimeMs { get; set; }
 
         #endregion
 
         public RadarInfo()
         {
             Radar = new LiveSecuRadar();
+            FixSpeed = GlobalVariable.Instance().FixSpeed;
+            MaxSpeed = GlobalVariable.Instance().MaxSpeed;
+            RadarGetTimeMs = GlobalVariable.Instance().RadarGetTimeMs;
         }
 
         public void Connect()
@@ -70,7 +77,22 @@ namespace DFSSvr.Model
 
                 if (data.Direction == RadarDir.Comming)
                 {
-                    TargetSpeed = data.TargetSpeed;
+                    // 보정 값 추가
+
+                    int nowspeed = 0;
+
+                    if (MaxSpeed != -1)
+                    {
+                        nowspeed = (int.Parse(data.TargetSpeed) + FixSpeed) > MaxSpeed ? MaxSpeed : (int.Parse(data.TargetSpeed) + FixSpeed);
+                    }
+                    else
+                    {
+                        nowspeed = int.Parse(data.TargetSpeed) + FixSpeed;
+                    }
+
+
+                    TargetSpeed = nowspeed.ToString();
+
                     Site.OperMsg = $"Radar 방향 -> Comming, 속도 -> {TargetSpeed}";
 
                     try

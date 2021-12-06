@@ -158,6 +158,9 @@ namespace DFSSvr.Model
         public Byte CarNumColor;
         public Int16 CarSpeed;
         public Byte ResultImgNum;
+        public Direction _Direction = Direction.Unknown;
+
+
 
         public void Parse(Byte[] data, int dataSize)
         {
@@ -174,7 +177,8 @@ namespace DFSSvr.Model
             CarColor = data[40];
             CarNumColor = data[41];
             CarSpeed = BitConverter.ToInt16(data, 42);
-            ResultImgNum = data[43];
+            ResultImgNum = data[44];
+            _Direction = (Direction)data[45];
         }
 
         public String ToLogString()
@@ -187,6 +191,13 @@ namespace DFSSvr.Model
             ret += LPRColor.LColor[CarNumColor] + ",";
             ret += CarSpeed.ToString() + ",";
             return ret;
+        }
+
+        public enum Direction
+        {
+            Unknown = 0,
+            In = 1,
+            Out = 2
         }
 
         public class LPRColor

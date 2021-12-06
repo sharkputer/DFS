@@ -83,6 +83,15 @@ namespace DFSSvr
         // 이미지 저장 일수
         public int SaveDays { set; get; }
 
+        // 속도 보정 값
+        public int FixSpeed { get; set; }
+
+        // 속도 최대 값
+        public int MaxSpeed { get; set; }
+
+        // 레이더 속도 가져오는 시간 값
+        public int RadarGetTimeMs { get; set; }
+
         //==============================================================================        
         // 제주 4.5톤 화물 운행 제한
         //==============================================================================
@@ -131,6 +140,9 @@ namespace DFSSvr
             IsSendLED = (AppConfiguration.GetAppConfig("IsSendLED") == null ? true : Convert.ToBoolean(AppConfiguration.GetAppConfig("IsSendLED").ToString()));
             IsUploadDB = (AppConfiguration.GetAppConfig("IsUploadDB") == null ? false : Convert.ToBoolean(AppConfiguration.GetAppConfig("IsUploadDB").ToString()));
             SaveDays = (AppConfiguration.GetAppConfig("Save_Days") == null ? 1 : AppConfiguration.GetAppConfig("Save_Days").ToInt());
+            FixSpeed = (AppConfiguration.GetAppConfig("FixSpeed") == null ? 0 : AppConfiguration.GetAppConfig("FixSpeed").ToInt());
+            MaxSpeed = (AppConfiguration.GetAppConfig("MaxSpeed") == null ? -1 : AppConfiguration.GetAppConfig("MaxSpeed").ToInt());
+            RadarGetTimeMs = (AppConfiguration.GetAppConfig("RadarGetTimeMs") == null ? 2000 : AppConfiguration.GetAppConfig("RadarGetTimeMs").ToInt());
 
             //==============================================================================
             // 2021-04-19, By Pointor - 제주 4.5 톤 이상 연계

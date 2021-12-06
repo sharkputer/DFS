@@ -286,27 +286,54 @@ namespace DFSSvr.Model
         {
             if (receiveData.LPRCarNum == "")
                 return;
-
+            
             try
             {
+               
 
                 int NowSpeed = 0;
 
-                try
+                if (Site.Radar != null)
                 {
-                    NowSpeed = int.Parse(Site.Radar.TargetSpeed);
-                }
-                catch
-                {
-                    NowSpeed = 0;
-                }
+                    int ThresholdTimeMs = Site.Radar.RadarGetTimeMs;
+                    DateTime dt = DateTime.Now.AddMilliseconds(-1 * ThresholdTimeMs);
 
-                receiveData.MetaData.CarSpeed = (short)NowSpeed;
+                    try
+                    {
+                        if (DateTime.Compare(dt, Site.Radar.LastRecvTime) > 0)
+                        {
+                            return;
+                        }
 
-                if (NowSpeed == 0)
-                {
-                    return;
+                        NowSpeed = int.Parse(Site.Radar.TargetSpeed);
+                    }
+                    catch
+                    {
+                        NowSpeed = 0;
+                    }
+
+                    receiveData.MetaData.CarSpeed = (short)NowSpeed;
+
+                    if (NowSpeed == 0)
+                    {
+                        return;
+                    }
+
+                    if (receiveData.MetaData._Direction == LPRMetadata.Direction.Out)
+                    {
+                        return;
+                    }
                 }
+                else
+                {
+                    NowSpeed = receiveData.MetaData.CarSpeed;
+                }
+                
+
+
+
+                LogFile.WriteLog($"(차량 인식 로그) 번호판 ->{receiveData.MetaData.CarNum}, 속도->{NowSpeed}, 방향->{receiveData.MetaData._Direction}");
+
 
                 //==============================================================================
                 // ==> Data 만들기
