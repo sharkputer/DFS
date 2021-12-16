@@ -110,11 +110,12 @@ namespace DFSSvr.Model
 
             TimeSpan ts = DateTime.Now - LastRecvTime;
 
-            if (ts.TotalSeconds > 180)
+            if (ts.TotalMinutes > 30)
             {
                 LogFile.WriteLog($"[{DevName}] - 지정시간동안 데이터가 들어오지 않아 재접속을 수행합니다.");
 
                 // 3분 동안 들어온 LPR 데이터가 없으면 재접속 한다.
+                // 20211209 shrark 30분으로 변경
                 ReconnectSock();
             }
         }

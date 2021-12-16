@@ -67,14 +67,20 @@ namespace DFSSvr.Web
         {
             if (client.Connected)
             {
-                client.Shutdown(SocketShutdown.Both);
-                client.Close();
-                client = null;
-
-                if (OnDisconnect != null)
+                try
                 {
-                    OnDisconnect(this);
+                    client.Shutdown(SocketShutdown.Both);
+                    client.Close();
+                    client.Dispose();
+                    client = null;
+
+                    if (OnDisconnect != null)
+                    {
+                        OnDisconnect(this);
+                    }
                 }
+                catch { }
+                
             }
         }
 
