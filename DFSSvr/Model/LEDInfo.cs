@@ -135,23 +135,49 @@ namespace DFSSvr.Model
 
                 string strUri = $"http://{IP}:{Port}";
 
-                using (MyWebClient client = new MyWebClient())
-                {
-                    client.Headers[HttpRequestHeader.ContentType] = "application/json; charset=utf-8";
-                    client.TimeOut = 3000;
+                //using (MyWebClient client = new MyWebClient())
+                //{
+                //    client.Headers[HttpRequestHeader.ContentType] = "application/json; charset=utf-8";
+                //    client.TimeOut = 3000;
 
-                    ret = await client.UploadStringTaskAsync(new Uri(strUri), strSendData);
+                //    ret = await client.UploadStringTaskAsync(new Uri(strUri), strSendData);
+                //}
+
+                //LogFile.WriteLog($"[전광판 레이더 데이터 전송] - {strUri} : {ret}");
+
+                WebRequest request = WebRequest.Create(strUri);
+                request.Timeout = 3000;
+                request.Method = "POST";
+                request.ContentType = "application/json";
+
+                using (StreamWriter writer = new StreamWriter(request.GetRequestStream()))
+                {
+                    writer.Write(strSendData);
+                    writer.Flush();
                 }
 
-                LogFile.WriteLog($"[전광판 레이더 데이터 전송] - {strUri} : {ret}");
+                using (WebResponse response = request.GetResponse())
+                using (Stream dataStream = response.GetResponseStream())
+                using (StreamReader reader = new StreamReader(dataStream))
+                {
+                    ret = reader.ReadToEnd();
+
+                    JObject Resp = JObject.Parse(ret);
+
+                    if (Resp != null)
+                    {
+                        LogFile.WriteLog($"[전광판 레이더 데이터 전송] - {strUri} : {ret}");
+                    }
+                }
             }
             catch (Exception ex)
             {
-                LogFile.WriteLog("[SendLEDData] Exception ==> " + ex.Message);
+                LogFile.WriteLog("[SendLEDRadarData] Error => {e.Message}\n(StackTrace)\n{e.StackTrace}");
                 return;
             }
 
         }
+
 
         public async void SendLEDData(DetectCarInfo carInfo)
         {
@@ -163,11 +189,16 @@ namespace DFSSvr.Model
 
                 string strUri = $"http://{IP}:{Port}";
 
-                if(DevType == "021")
+                if (DevType == "021")
                 {
                     ServerInfo LedServerInfo = GlobalVariable.Instance().LedServer;
                     strUri = $"http://{LedServerInfo.IP}:{LedServerInfo.Port}";
                 }
+
+                /*
+
+                // UploadStringTaskAsync Lock 오류로 인한 사용안함
+
                 using (MyWebClient client = new MyWebClient())
                 {
                     client.Headers[HttpRequestHeader.ContentType] = "application/json; charset=utf-8";
@@ -176,11 +207,38 @@ namespace DFSSvr.Model
                     ret = await client.UploadStringTaskAsync(new Uri(strUri), strSendData);
                 }
 
-                LogFile.WriteLog($"[전광판전송] - {strUri} : {ret}");
+                */
+
+                WebRequest request = WebRequest.Create(strUri);
+                request.Timeout = 3000;
+                request.Method = "POST";
+                request.ContentType = "application/json";
+
+                using (StreamWriter writer = new StreamWriter(request.GetRequestStream()))
+                {
+                    writer.Write(strSendData);
+                    writer.Flush();
+                }
+
+                using (WebResponse response = request.GetResponse())
+                using (Stream dataStream = response.GetResponseStream())
+                using (StreamReader reader = new StreamReader(dataStream))
+                {
+                    ret = reader.ReadToEnd();
+
+                    JObject Resp = JObject.Parse(ret);
+
+                    if (Resp != null)
+                    {
+                        LogFile.WriteLog($"[전광판전송] - {strUri} : {ret}");
+                    }
+                }
+
+                
             }
             catch (Exception ex)
             {
-                LogFile.WriteLog("[SendLEDData] Exception ==> " + ex.Message);
+                LogFile.WriteLog("[SendLEDData] Error => {e.Message}\n(StackTrace)\n{e.StackTrace}");
                 return;
             }
 
