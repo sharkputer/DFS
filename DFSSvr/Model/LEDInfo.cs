@@ -128,12 +128,13 @@ namespace DFSSvr.Model
         public async void SendLEDRadarData(int carspeed)
         {
             String ret = "";
+            string strUri = "";
 
             try
             {
                 String strSendData = MakeJsonData(carspeed);
 
-                string strUri = $"http://{IP}:{Port}";
+                strUri = $"http://{IP}:{Port}";
 
                 //using (MyWebClient client = new MyWebClient())
                 //{
@@ -172,7 +173,7 @@ namespace DFSSvr.Model
             }
             catch (Exception ex)
             {
-                LogFile.WriteLog("[SendLEDRadarData] Error => {e.Message}\n(StackTrace)\n{e.StackTrace}");
+                LogFile.WriteLog($"[SendLEDRadarData] Error =>  URL : {strUri}\n{ex.Message}\n(StackTrace)\n{ex.StackTrace}");
                 return;
             }
 
@@ -182,12 +183,12 @@ namespace DFSSvr.Model
         public async void SendLEDData(DetectCarInfo carInfo)
         {
             String ret = "";
-
+            string strUri = "";
             try
             {
                 String strSendData = MakeJsonData(carInfo);
 
-                string strUri = $"http://{IP}:{Port}";
+                strUri = $"http://{IP}:{Port}";
 
                 if (DevType == "021")
                 {
@@ -238,7 +239,7 @@ namespace DFSSvr.Model
             }
             catch (Exception ex)
             {
-                LogFile.WriteLog("[SendLEDData] Error => {e.Message}\n(StackTrace)\n{e.StackTrace}");
+                LogFile.WriteLog($"[SendLEDData] Error => URL : {strUri}\n{ex.Message}\n(StackTrace)\n{ex.StackTrace}");
                 return;
             }
 
