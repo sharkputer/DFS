@@ -93,7 +93,7 @@ namespace DFSSvr.Model
 
                     TargetSpeed = nowspeed.ToString();
 
-                    Site.OperMsg = $"Radar 방향 -> Comming, 속도 -> {TargetSpeed}";
+                    Site.OperMsg = $"레이더 방향 -> Comming, 속도 -> {TargetSpeed}";
 
                     try
                     {
