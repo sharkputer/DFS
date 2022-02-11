@@ -65,7 +65,7 @@ namespace DFSSvr.Model
         {
             _connectCheckTimer = new DispatcherTimer();
             _connectCheckTimer.Tick += _connectCheckTimer_Tick;
-            _connectCheckTimer.Interval = TimeSpan.FromSeconds(90);
+            _connectCheckTimer.Interval = TimeSpan.FromMinutes(3);
             _connectCheckTimer.Start();
         }
 
@@ -112,10 +112,10 @@ namespace DFSSvr.Model
 
             if (ts.TotalMinutes > 30)
             {
-                LogFile.WriteLog($"[{DevName}] - 지정시간동안 데이터가 들어오지 않아 재접속을 수행합니다.");
+                LogFile.WriteLog($"({SiteID}) ({DevName}) - 지정시간동안 데이터가 들어오지 않아 재접속을 수행합니다.");
 
                 // 3분 동안 들어온 LPR 데이터가 없으면 재접속 한다.
-                // 20211209 shrark 30분으로 변경
+                // 20211209 shark 30분으로 변경
                 ReconnectSock();
             }
         }
@@ -165,7 +165,7 @@ namespace DFSSvr.Model
                 {
                     // Logon Message
                     // Do Nothing
-                    LogFile.WriteLog("Login 정보를 수신했습니다");
+                    LogFile.WriteLog($"({SiteID}) Login 정보를 수신했습니다");
                 }
 
                 //LastRecvTime = DateTime.Now;
@@ -174,14 +174,14 @@ namespace DFSSvr.Model
 
         void ClientSock_OnDisconnect(AsyncLPRSock sender)
         {
-            LogFile.WriteLog("LPR Socket Disconnect!!!");
+            LogFile.WriteLog($"({SiteID}) LPR Socket Disconnect!!!");
 
             ClientSock.Login(UserID, UserPwd);
         }
 
         void ClientSock_OnConnect(AsyncLPRSock sender, bool connected)
         {
-            LogFile.WriteLog("LPR Socket Connect!!!");
+            LogFile.WriteLog($"({SiteID}) LPR Socket Connect!!!");
 
             ClientSock.Login(UserID, UserPwd);
         }
@@ -333,7 +333,7 @@ namespace DFSSvr.Model
 
 
 
-                LogFile.WriteLog($"(차량 인식 로그) 번호판 ->{receiveData.MetaData.CarNum}, 속도->{NowSpeed}, 방향->{receiveData.MetaData._Direction}");
+                LogFile.WriteLog($"({SiteID}) 번호판 ->{receiveData.MetaData.CarNum}, 속도->{NowSpeed}, 방향->{receiveData.MetaData._Direction}");
 
 
                 //==============================================================================
@@ -482,7 +482,7 @@ namespace DFSSvr.Model
                 }
                 else
                 {
-                    // LED 전관판에 전송
+                    // LED 전광판에 전송
                     if (GlobalVariable.Instance().IsSendLED)
                         Site.SendLEDData(carInfo);
                 }                
@@ -536,11 +536,13 @@ namespace DFSSvr.Model
 
                     ret = await client.UploadMultipartTaskAsync(strUri, "POST", multipart);
                     String strRet = Encoding.Default.GetString(ret);
+
+                    LogFile.WriteLog($"({SiteID}) 이미지 서버 업로드 성공 : {strRet}");
                 }
             }
             catch (Exception ex)
             {
-                LogFile.WriteLog("[UploadDFSData] Exception ==> " + ex.Message);
+                LogFile.WriteLog($"({SiteID}) 이미지 서버 업로드 실패 Exception ==> " + ex.Message);
                 return;
             }
 
@@ -559,7 +561,16 @@ namespace DFSSvr.Model
                 $"'{this.DevName}', '{recvData.LPRCarNum}', '{recvData.DetectTime.ToString("yyyy-MM-dd HH:mm:ss")}', " +
                 $"{recvData.CarSpeed}, '{recvData.BackImagePath}', '{recvData.LPRImagePath}');";
 
-            GlobalVariable.Instance().ExecuteQuery(strQuery);
+            int ret = GlobalVariable.Instance().ExecuteQuery(strQuery);
+
+            if(ret == 1)
+            {
+                LogFile.WriteLog($"({SiteID}) DB 업로드 성공 Query : \n{strQuery}");
+            }
+            else
+            {
+                LogFile.WriteLog($"({SiteID}) DB 업로드 실패 Query : \n{strQuery}");
+            }
         }
 
 
