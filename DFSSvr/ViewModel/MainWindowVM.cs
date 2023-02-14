@@ -20,6 +20,13 @@ namespace DFSSvr.ViewModel
 
         #region [ Field ]
 
+        private string _WindowTitle;
+        public string WindowTitle
+        {
+            set { _WindowTitle = value; OnPropertyChanged("WindowTitle"); }
+            get { return _WindowTitle; }
+        }
+
         private String _SystemDate;
         public String SystemDate
         {
@@ -151,6 +158,9 @@ namespace DFSSvr.ViewModel
 
         public MainWindowVM()
         {
+            WindowTitle = "DFS Server (V1.1 " +
+                IctSkCommon.Utils.IctSkUtils.Get_BuildDateTime(System.Reflection.Assembly.GetExecutingAssembly().GetName().Version).ToString("yyMMddHHmm") + ")";
+
             _systemTimer.Interval = TimeSpan.FromMilliseconds(1000);
             _systemTimer.Tick += _systemTimer_Tick;
             _systemTimer.Start();
