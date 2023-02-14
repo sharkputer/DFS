@@ -28,7 +28,8 @@
         <!-- Windows Header Template -->
         <DataTemplate x:Key="WindowHeaderTemplate">
             <Grid VerticalAlignment="Center">
-                <TextBlock Text="DFS Server (V1.0 - 202011)" FontSize="16" FontWeight="Heavy" VerticalAlignment="Center"/>
+                <TextBlock Text="{Binding Path=DataContext.WindowTitle, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type telerik:RadWindow}}}"
+                           FontSize="16" FontWeight="Heavy" VerticalAlignment="Center"/>
             </Grid>
         </DataTemplate>
     </telerik:RadWindow.Resources>
