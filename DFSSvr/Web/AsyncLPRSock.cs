@@ -1,6 +1,5 @@
 ﻿using DFSSvr.Model;
 using IctSkCommon.Utils;
-using log4net;
 using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
@@ -14,7 +13,6 @@ namespace DFSSvr.Web
 {
     public class AsyncLPRSock
     {
-        private readonly ILog log = LogManager.GetLogger(typeof(AsyncLPRSock));
 
         public delegate void OnConnectEventHandler(AsyncLPRSock sender, bool connected);
         public event OnConnectEventHandler OnConnect;

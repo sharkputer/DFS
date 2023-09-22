@@ -7,6 +7,7 @@
                    xmlns:telerik="http://schemas.telerik.com/2008/xaml/presentation"
                    xmlns:navigation="clr-namespace:Telerik.Windows.Controls.Navigation;assembly=Telerik.Windows.Controls.Navigation"
                    xmlns:conv="clr-namespace:DFSSvr.Converter"
+                   xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
                    mc:Ignorable="d"
                    WindowStartupLocation="CenterScreen" 
                    Width="800" Height="800" 
@@ -31,6 +32,41 @@
                 <TextBlock Text="DFS Server (V1.0 - 202011)" FontSize="16" FontWeight="Heavy" VerticalAlignment="Center"/>
             </Grid>
         </DataTemplate>
+
+        <!--Blink Animate-->
+        <Storyboard x:Key="AnimateFlicker" RepeatBehavior="Forever">
+            <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                     From="0"
+                     To="1"
+                     AutoReverse="False"
+                     BeginTime="0:0:1"
+                     Duration="0:0:0.5" 
+                             />
+            <!--<DoubleAnimation Storyboard.TargetProperty="Opacity"
+                     From="1"
+                     To="1"
+                     AutoReverse="False"
+                     Duration="0:0:0.5" />-->
+            <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                     From="1"
+                     To="0"
+                     AutoReverse="False"
+                     BeginTime="0:0:2"
+                     Duration="0:0:0.5" 
+                             />
+            <!--<DoubleAnimation Storyboard.TargetProperty="Opacity"
+                     From="1"
+                     To="0"
+                     AutoReverse="True"
+                     Duration="0:0:0.08" />
+            <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                     From="0"
+                     To="0"
+                     AutoReverse="True"
+                     Duration="0:0:0.5" />-->
+        </Storyboard>
+
+        <telerik:BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
     </telerik:RadWindow.Resources>
     
     <Grid>
@@ -47,6 +83,8 @@
                                Command="{Binding CameraConnectCommand}"/>
             <telerik:RadButton Content="영상 확인" Margin="5" Width="120"
                                Command="{Binding VideoConnectCommand}"/>
+            <telerik:RadButton Content="장비 확인" Margin="5" Width="120"
+                               Command="{Binding DeviceConnectCommand}"/>
             <telerik:RadButton Content="설정" Margin="5" Width="120"
                                Command="{Binding SettingCommand}"/>
         </StackPanel>
@@ -82,7 +120,37 @@
                                             DataMemberBinding="{Binding Title}" 
                                             HeaderTextAlignment="Center"
                                             IsReadOnly="True"
-                                            Width="220"/>
+                                                
+                                            Width="220">
+                        <telerik:GridViewDataColumn.CellTemplate>
+                            <DataTemplate>
+                                <Grid ToolTip="{Binding AlertMsg}">
+                                    <TextBlock Text="{Binding Title}"
+                                               VerticalAlignment="Center"/>
+                                    <iconPacks:PackIconIonicons Kind="AlertMD"
+                                                                Opacity="0"
+                                                                Foreground="Red"
+                                                                VerticalAlignment="Center"
+                                                                HorizontalAlignment="Right"
+                                                                
+                                                                Visibility="{Binding IsAlert, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                        <iconPacks:PackIconIonicons.Style>
+                                            <Style TargetType="iconPacks:PackIconIonicons">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsAlert}" Value="true">
+                                                        <DataTrigger.EnterActions>
+                                                            <BeginStoryboard Storyboard="{StaticResource AnimateFlicker}"/>
+                                                        </DataTrigger.EnterActions>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </iconPacks:PackIconIonicons.Style>
+                                    </iconPacks:PackIconIonicons>
+                                    
+                                </Grid>
+                            </DataTemplate>
+                        </telerik:GridViewDataColumn.CellTemplate>
+                    </telerik:GridViewDataColumn>
                     <telerik:GridViewDataColumn Header="상태"  
                                             DataMemberBinding="{Binding OperMsg}" 
                                             HeaderTextAlignment="Center"

@@ -5,14 +5,13 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using log4net;
 using IctSkCommon.Utils;
+using Newtonsoft.Json.Linq;
 
 namespace DFSSvr.Model
 {
     public class RadarInfo : DeviceInfo
     {
-        private readonly ILog log = LogManager.GetLogger(typeof(RadarInfo));
 
         #region [ Field ]
         public LiveSecuRadar Radar { set; get; }
@@ -114,5 +113,32 @@ namespace DFSSvr.Model
                 return;
             }
         }
+
+        #region [ Serialize & Deserialize ]
+
+        public override JObject Serialize()
+        {
+            JObject json = base.Serialize();
+
+            json[nameof(FixSpeed)] = FixSpeed.ToString();
+            json[nameof(MaxSpeed)] = MaxSpeed.ToString();
+            json[nameof(RadarGetTimeMs)] = RadarGetTimeMs.ToString();
+
+            return json;
+        }
+
+        public override void Deserialize(JObject json, SiteInfo site)
+        {
+            if (json == null)
+                return;
+
+            FixSpeed = int.Parse(json[nameof(FixSpeed)].ToString());
+            MaxSpeed = int.Parse(json[nameof(MaxSpeed)].ToString());
+            RadarGetTimeMs = int.Parse(json[nameof(RadarGetTimeMs)].ToString());
+
+            base.Deserialize(json, site);
+        }
+
+        #endregion
     }
 }

@@ -1,7 +1,7 @@
 ﻿using DFSSvr.Web;
 using IctSkCommon;
 using IctSkCommon.Utils;
-using log4net;
+using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -14,8 +14,6 @@ namespace DFSSvr.Model
 {
     public class SiteInfo : Notifier
     {
-
-        private static readonly ILog log = LogManager.GetLogger(typeof(SiteInfo));
 
 
         public String SiteID { set; get; }
@@ -30,6 +28,11 @@ namespace DFSSvr.Model
 
         public String Title { set; get; }
 
+        public bool IsAlert { get; set; } = false;
+        public string AlertMsg { get; set; } = null;
+
+        public Dictionary<object, string> AlertDictionary { get; set; } = new Dictionary<object, string>();
+
         private String _OperMsg;
         public String OperMsg
         {
@@ -41,10 +44,9 @@ namespace DFSSvr.Model
         public ObservableCollection<DeviceInfo> DeviceList { set; get; }
         public CameraInfo CamInfo { set; get; }
         public RadarInfo Radar { set; get; }
-        
-        public SiteInfo(String strSiteID)
+
+        public SiteInfo()
         {
-            SiteID = strSiteID;
             SiteName = "";
             ServerId = 0;
             SiteDesc = "";
@@ -54,6 +56,11 @@ namespace DFSSvr.Model
 
             LedList = new ObservableCollection<LEDInfo>();
             DeviceList = new ObservableCollection<DeviceInfo>();
+        }
+
+        public SiteInfo(String strSiteID) : this()
+        {
+            SiteID = strSiteID;
         }
 
         public DeviceInfo FindDevByIP(String ip)
@@ -159,5 +166,75 @@ namespace DFSSvr.Model
                 t.Start();
             }
         }
+
+        #region [ Serialize & Deserialize ]
+
+        public JObject Serialize()
+        {
+            JObject json = new JObject();
+
+            json[nameof(SiteID)] = SiteID.ToString();
+            json[nameof(SiteName)] = SiteName.ToString();
+            json[nameof(ServerId)] = ServerId.ToString();
+            json[nameof(SiteDesc)] = SiteDesc.ToString();
+            json[nameof(SigugunCode)] = SigugunCode.ToString();
+            json[nameof(DongCode)] = DongCode.ToString();
+            json[nameof(Title)] = Title.ToString();
+
+            JArray ledlists = new JArray();
+            foreach (LEDInfo ledinfo in LedList)
+            {
+                ledlists.Add(ledinfo.Serialize());
+            }
+            json[nameof(LedList)] = ledlists;
+
+            JArray devicelists = new JArray();
+            foreach (DeviceInfo deviceinfo in DeviceList)
+            {
+                devicelists.Add(deviceinfo.Serialize());
+            }
+            json[nameof(DeviceList)] = devicelists;
+
+            json[nameof(CamInfo)] = CamInfo.Serialize();
+            json[nameof(Radar)] = (Radar == null ? null : Radar.Serialize());
+
+            return json;
+        }
+
+        public void Deserialize(JObject json)
+        {
+            SiteID = json[nameof(SiteID)].ToString();
+            SiteName = json[nameof(SiteName)].ToString();
+            ServerId = json[nameof(ServerId)].ToString().ToInt();
+            SiteDesc = json[nameof(SiteDesc)].ToString();
+            SigugunCode = json[nameof(SigugunCode)].ToString();
+            DongCode = json[nameof(DongCode)].ToString();
+            Title = json[nameof(Title)].ToString();
+
+            JArray ledlists = JArray.Parse(json[LedList].ToString());
+            foreach (JObject ledinfo in ledlists)
+            {
+                LEDInfo linfo = new LEDInfo();
+                linfo.Deserialize(ledinfo, this);
+                LedList.Add(linfo);
+            }
+
+            JArray devicelists = new JArray();
+            foreach (JObject deviceinfo in devicelists)
+            {
+                DeviceInfo dinfo = new DeviceInfo(); 
+                dinfo.Deserialize(deviceinfo, this);
+                DeviceList.Add(dinfo);
+            }
+
+            CamInfo = new CameraInfo();
+            CamInfo.Deserialize(json[nameof(CamInfo)] as JObject, this);
+
+            Radar = new RadarInfo();
+            Radar.Deserialize(json[nameof(Radar)] as JObject, this);
+
+        }
+
+        #endregion
     }
 }

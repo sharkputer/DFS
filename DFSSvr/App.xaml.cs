@@ -1,6 +1,4 @@
-﻿using log4net;
-using log4net.Config;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
@@ -20,11 +18,9 @@ namespace DFSSvr
     public partial class App : Application
     {
         System.Threading.Mutex _mutex = null;
-        private static readonly ILog log = LogManager.GetLogger(typeof(App));
 
         protected override void OnStartup(StartupEventArgs e)
         {
-            XmlConfigurator.Configure(new FileInfo("logConfig.xml"));
 
             string mutexName = "DFSSvr";
             bool isCreatedNew = false;
@@ -63,7 +59,7 @@ namespace DFSSvr
             }
             catch (Exception ex)
             {
-                LogFile.WriteLog(ex.Message);
+                LogFile.WriteLog($"OnStartup Error\n(Msg)\n{ex.Message}\n(StackTrace)\n{ex.StackTrace}");
                 Application.Current.Shutdown();
             }
 
@@ -73,7 +69,7 @@ namespace DFSSvr
 
         private void Dispatcher_UnhandledException(object sender, System.Windows.Threading.DispatcherUnhandledExceptionEventArgs e)
         {
-            LogFile.WriteLog(e.Exception.Message);
+            LogFile.WriteLog($"Dispatcher_UnhandledException Error\n(Msg)\n{e.Exception.Message}\n(StackTrace)\n{e.Exception.StackTrace}");
             e.Handled = true;
         }
 

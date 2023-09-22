@@ -11,14 +11,12 @@ using DFSSvr.LPR;
 using DFSSvr.Web;
 using IctSkCommon;
 using IctSkCommon.Utils;
-using log4net;
 using Newtonsoft.Json.Linq;
 
 namespace DFSSvr.Model
 {
     public class TruckWeb
     {
-        private readonly ILog log = LogManager.GetLogger(typeof(TruckWeb));
 
         #region [ Field ]
         public string CRTFC_ID { set; get; }        // 인증키

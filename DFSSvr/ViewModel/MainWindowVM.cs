@@ -1,7 +1,6 @@
 ﻿using DFSSvr.Model;
 using IctSkCommon;
 using IctSkCommon.Utils;
-using log4net;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -16,7 +15,6 @@ namespace DFSSvr.ViewModel
 {
     public class MainWindowVM : Notifier
     {
-        private readonly ILog log = LogManager.GetLogger(typeof(MainWindowVM));
 
         #region [ Field ]
 
@@ -187,52 +185,52 @@ namespace DFSSvr.ViewModel
             {
                 CurDay = DateTime.Now.Day;
 
-                DeleteOldFolder();
+                //DeleteOldFolder();
             }
         }
 
-        public async void DeleteOldFolder()
-        {
-            LogFile.WriteLog("=====================================================");
-            LogFile.WriteLog("이전 데이터 삭제 시작");
-            LogFile.WriteLog("=====================================================");
+        //public async void DeleteOldFolder()
+        //{
+        //    LogFile.WriteLog("=====================================================");
+        //    LogFile.WriteLog("이전 데이터 삭제 시작");
+        //    LogFile.WriteLog("=====================================================");
 
-            await Task.Run(() =>
-            {
-                string dir = AppDomain.CurrentDomain.BaseDirectory + $@"Result\";
+        //    await Task.Run(() =>
+        //    {
+        //        string dir = AppDomain.CurrentDomain.BaseDirectory + $@"Result\";
                 
-                String [] folders = Directory.GetDirectories(dir);
+        //        String [] folders = Directory.GetDirectories(dir);
 
-                foreach (String f in folders)
-                {
-                    string[] dayDir = f.Split(new char[] { '\\' }, StringSplitOptions.RemoveEmptyEntries);
+        //        foreach (String f in folders)
+        //        {
+        //            string[] dayDir = f.Split(new char[] { '\\' }, StringSplitOptions.RemoveEmptyEntries);
 
-                    DateTime oldDay = DateTime.Now - TimeSpan.FromDays(GlobalVariable.Instance().SaveDays);
+        //            DateTime oldDay = DateTime.Now - TimeSpan.FromDays(GlobalVariable.Instance().SaveDays);
 
-                    if (dayDir[dayDir.Length - 1].CompareTo(oldDay.ToString("yyyy_MM_dd")) < 0)
-                    {
-                        try
-                        {
-                            GC.Collect();
-                            GC.WaitForPendingFinalizers();
-                            DirectoryInfo di = new DirectoryInfo(f);
-                            di.Delete(true);   // true 넣으면 파일 존재시에도 무조건 삭제
-                        }
-                        catch (Exception ex)
-                        {
-                            LogFile.WriteLog(ex.Message);
-                            return;
-                        }
-                    }
-                }
-            });
+        //            if (dayDir[dayDir.Length - 1].CompareTo(oldDay.ToString("yyyy_MM_dd")) < 0)
+        //            {
+        //                try
+        //                {
+        //                    GC.Collect();
+        //                    GC.WaitForPendingFinalizers();
+        //                    DirectoryInfo di = new DirectoryInfo(f);
+        //                    di.Delete(true);   // true 넣으면 파일 존재시에도 무조건 삭제
+        //                }
+        //                catch (Exception ex)
+        //                {
+        //                    LogFile.WriteLog(ex.Message);
+        //                    return;
+        //                }
+        //            }
+        //        }
+        //    });
 
-            LogFile.WriteLog("=====================================================");
-            LogFile.WriteLog("이전 데이터 삭제 종료");
-            LogFile.WriteLog("=====================================================");
+        //    LogFile.WriteLog("=====================================================");
+        //    LogFile.WriteLog("이전 데이터 삭제 종료");
+        //    LogFile.WriteLog("=====================================================");
 
-            return;
-        }
+        //    return;
+        //}
 
         private void _systemTimer_Tick(object sender, EventArgs e)
         {
