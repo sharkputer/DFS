@@ -1,7 +1,7 @@
 ﻿using DFSSvr.Web;
 using IctSkCommon;
 using IctSkCommon.Utils;
-using log4net;
+using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -10,12 +10,12 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Threading;
+using static IctSkCommon.Client.WebClientRequest;
 
 namespace DFSSvr.Model
 {
     public class CameraInfo : DeviceInfo
     {
-        private readonly ILog log = LogManager.GetLogger(typeof(CameraInfo));
         #region [ Field ]
 
         private bool _bIsThreadContinue = false;
@@ -145,6 +145,10 @@ namespace DFSSvr.Model
 
                 ClientSock.Connect();
             }
+            else
+            {
+
+            }
 
             // 받은 시간 초기화
             LastRecvTime = DateTime.Now;
@@ -183,6 +187,7 @@ namespace DFSSvr.Model
         {
             LogFile.WriteLog($"({SiteID}) LPR Socket Connect!!!");
 
+            //Site.AlertDictionary.ContainsKey(this) ? Site.AlertDictionary.Remove(this) : ();
             ClientSock.Login(UserID, UserPwd);
         }
 
@@ -493,7 +498,8 @@ namespace DFSSvr.Model
 
                 // 이미지 서버에 업로드
                 if (GlobalVariable.Instance().IsUploadDB)
-                    UploadDfsData(carInfo);
+                    if (!ReqUploadImageData(carInfo))
+                        MakeFailOverFile(carInfo);
 
             }
             catch( Exception ex)
@@ -503,52 +509,139 @@ namespace DFSSvr.Model
             }
         }
 
-        public async void UploadDfsData(DetectCarInfo carInfo)
+        //public async void UploadDfsData(DetectCarInfo carInfo)
+        //{
+        //    Byte[] ret = null;
+
+        //    try
+        //    {
+        //        string strUri = $"http://{GlobalVariable.Instance().ImageServer.IP}:" +
+        //            $"{GlobalVariable.Instance().ImageServer.Port}/platform/saveDfsImg.req";
+
+        //        using (MyWebClient client = new MyWebClient())
+        //        {
+
+        //            var multipart = new MultipartFormBuilder();
+
+        //            multipart.AddField("access_id", GlobalVariable.Instance().UserID);
+        //            multipart.AddField("access_token", GlobalVariable.Instance().AuthToken);
+        //            multipart.AddField("event_id", carInfo.Key);
+        //            multipart.AddField("site_id", this.SiteID);
+        //            multipart.AddField("device_id", $"{this.DBIdx}");
+
+        //            multipart.AddField("enf_img_se_cd_1", "001");
+        //            multipart.AddField("event_date_time1", carInfo.DetectTime.ToString("yyyy-MM-dd HH:mm:ss"));
+        //            multipart.AddField("ord_1", "1");
+        //            multipart.AddFile("image_1", new FileInfo(carInfo.LPRImagePath));
+
+        //            multipart.AddField("enf_img_se_cd_2", "001");
+        //            multipart.AddField("event_date_time2", carInfo.DetectTime.ToString("yyyy-MM-dd HH:mm:ss"));
+        //            multipart.AddField("ord_2", "2");
+        //            multipart.AddFile("image_2", new FileInfo(carInfo.BackImagePath));
+        //            client.TimeOut = 3000;
+
+        //            ret = await client.UploadMultipartTaskAsync(strUri, "POST", multipart);
+        //            String strRet = Encoding.Default.GetString(ret);
+
+        //            LogFile.WriteLog($"({SiteID}) 이미지 서버 업로드 성공 : {strRet}");
+        //        }
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        LogFile.WriteLog($"({SiteID}) 이미지 서버 업로드 실패 Exception ==> " + ex.Message);
+        //        return;
+        //    }
+
+        //}
+
+
+        /// <summary>
+        /// Image Server Upload 대체 by Shark
+        /// </summary>
+        /// <param name="carInfo"></param>
+        /// <returns></returns>
+        public bool ReqUploadImageData(DetectCarInfo carInfo)
         {
-            Byte[] ret = null;
+            bool Result = false;
 
-            try
+            ServerInfo ImageServer = GlobalVariable.Instance().ImageServer;
+            string URL = $"http://{ImageServer.IP}:{ImageServer.Port}/platform/saveDfsImg.req";
+
+            string strID = GlobalVariable.Instance().UserID;
+            string strAuth = GlobalVariable.Instance().AuthToken;
+
+            RequestMultipart multipart = new RequestMultipart(URL);
+
+            // Access id
+            multipart.AddParam("access_id", new FormText() { Text = strID });
+
+            // Access Token
+            multipart.AddParam("access_token", new FormText() { Text = strAuth });
+
+            // event_id
+            multipart.AddParam("event_id", new FormText() { Text = carInfo.Key });
+
+            // site_id
+            multipart.AddParam("site_id", new FormText() { Text = SiteID });
+
+            // device_id
+            multipart.AddParam("device_id", new FormText() { Text = DBIdx.ToString() });
+
+            multipart.AddParam("enf_img_se_cd_1", new FormText() { Text = "001" });
+            multipart.AddParam("event_date_time1", new FormText() { Text = carInfo.DetectTime.ToString("yyyy-MM-dd HH:mm:ss") });
+            multipart.AddParam("ord_1", new FormText() { Text = "1" });
+            multipart.AddParam("image_1", new FormFile()
             {
-                string strUri = $"http://{GlobalVariable.Instance().ImageServer.IP}:" +
-                    $"{GlobalVariable.Instance().ImageServer.Port}/platform/saveDfsImg.req";
+                ContentType = ContentTypes.JPEG,
+                FilePath = carInfo.LPRImagePath
+            });
 
-                using (MyWebClient client = new MyWebClient())
+            multipart.AddParam("enf_img_se_cd_2", new FormText() { Text = "001" });
+            multipart.AddParam("event_date_time2", new FormText() { Text = carInfo.DetectTime.ToString("yyyy-MM-dd HH:mm:ss") });
+            multipart.AddParam("ord_2", new FormText() { Text = "2" });
+            multipart.AddParam("image_2", new FormFile()
+            {
+                ContentType = ContentTypes.JPEG,
+                FilePath = carInfo.BackImagePath
+            });
+
+            ResponseData ResData = multipart.Send();
+
+            if (ResData.IsSuccess)
+            {
+                try
                 {
+                    JObject ResJson = JObject.Parse(ResData.Response);
+                    if (ResJson.ContainsKey("result_code"))
+                    {
+                        if (int.Parse(ResJson["result_code"].ToString()) == 0)
+                        {
+                            Result = true;
+                        }
+                        else
+                            Result = false;
 
-                    var multipart = new MultipartFormBuilder();
+                    }
+                    else
+                        Result = false;
 
-                    multipart.AddField("access_id", GlobalVariable.Instance().UserID);
-                    multipart.AddField("access_token", GlobalVariable.Instance().AuthToken);
-                    multipart.AddField("event_id", carInfo.Key);
-                    multipart.AddField("site_id", this.SiteID);
-                    multipart.AddField("device_id", $"{this.DBIdx}");
+                }
+                catch
+                {
+                    Result = false;
 
-                    multipart.AddField("enf_img_se_cd_1", "001");
-                    multipart.AddField("event_date_time1", carInfo.DetectTime.ToString("yyyy-MM-dd HH:mm:ss"));
-                    multipart.AddField("ord_1", "1");
-                    multipart.AddFile("image_1", new FileInfo(carInfo.LPRImagePath));
-
-                    multipart.AddField("enf_img_se_cd_2", "001");
-                    multipart.AddField("event_date_time2", carInfo.DetectTime.ToString("yyyy-MM-dd HH:mm:ss"));
-                    multipart.AddField("ord_2", "2");
-                    multipart.AddFile("image_2", new FileInfo(carInfo.BackImagePath));
-                    client.TimeOut = 3000;
-
-                    ret = await client.UploadMultipartTaskAsync(strUri, "POST", multipart);
-                    String strRet = Encoding.Default.GetString(ret);
-
-                    LogFile.WriteLog($"({SiteID}) 이미지 서버 업로드 성공 : {strRet}");
                 }
             }
-            catch (Exception ex)
+            else
             {
-                LogFile.WriteLog($"({SiteID}) 이미지 서버 업로드 실패 Exception ==> " + ex.Message);
-                return;
+                LogFile.WriteLog($"ReqUploadImageData Request Error\n(Exception)\n{ResData.Ex.Message}");
+                Result = false;
             }
 
+            return Result;
         }
 
-        private void InsertDB(DetectCarInfo recvData)
+        public void InsertDB(DetectCarInfo recvData)
         {
             String strFileBack = recvData.BackImagePath.Replace(@"\", @"\\");
             String strFileLPR = recvData.LPRImagePath.Replace(@"\", @"\\");
@@ -618,6 +711,29 @@ namespace DFSSvr.Model
                 $"WHERE device_id={DBIdx}";
 
             return strQuery;
+        }
+
+        public void MakeFailOverFile(DetectCarInfo detectinfo)
+        {
+            string SaveFolderPath = $@"{PathInfo.Failover.BeforeUpload.GetSaveFolderPath()}\{DateTime.Now.ToString("HH-mm-ss-fff")}_{SiteID}";
+
+            JObject FailoverData = new JObject();
+
+            FailoverData["SiteInfo"] = Site.Serialize();
+            FailoverData["DetectCarInfo"] = detectinfo.Serialize();
+
+            PathInfo.ConfirmAndCreateFolder(SaveFolderPath);
+
+            // Save Serialize
+            string SerializePath = $@"{SaveFolderPath}\Failover.json";
+            File.WriteAllText(SerializePath, FailoverData.ToString());
+
+            // Save Image
+            string LPRImageFilePath = $@"{SaveFolderPath}\LPRImageFilename.jpg";
+            string BackImageFilenamePath = $@"{SaveFolderPath}\BackImageFilename.jpg";
+
+            File.Copy(detectinfo.LPRImagePath, LPRImageFilePath, true);
+            File.Copy(detectinfo.BackImagePath, BackImageFilenamePath, true);
         }
 
     }

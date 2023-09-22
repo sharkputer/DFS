@@ -1,5 +1,4 @@
-﻿using log4net;
-using DFSSvr.Model;
+﻿using DFSSvr.Model;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -14,7 +13,6 @@ namespace DFSSvr.LPR
 {
     public class LPRManager : IDisposable
     {
-        private readonly ILog log = LogManager.GetLogger(typeof(LPRManager));
 
         public long m_nInitDLL = 0; // 1:Opened..
         object LPRLock = new object();

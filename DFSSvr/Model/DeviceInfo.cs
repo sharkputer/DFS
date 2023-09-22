@@ -1,6 +1,6 @@
 ﻿using IctSkCommon.Utils;
-using log4net;
 using MySql.Data.MySqlClient;
+using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -19,8 +19,7 @@ namespace DFSSvr.Model
             DEV_STATUS_CONNECTED = 3,
         };
 
-
-        private readonly ILog log = LogManager.GetLogger(typeof(DeviceInfo));
+        
 
         public int DBIdx { set; get; }
         public int ServerID { set; get; }
@@ -129,6 +128,47 @@ namespace DFSSvr.Model
 
             return strQuery;
         }
+
+        #region [ Serialize & Deserialize ]
+
+        public virtual JObject Serialize()
+        {
+            JObject json = new JObject();
+
+            json[nameof(DBIdx)] = DBIdx.ToString();
+            json[nameof(ServerID)] = ServerID.ToString();
+            json[nameof(SiteID)] = SiteID.ToString();
+            json[nameof(IP)] = IP.ToString();
+            json[nameof(Port)] = Port.ToString();
+            json[nameof(UserID)] = UserID.ToString();
+            json[nameof(UserPwd)] = UserPwd.ToString();
+            json[nameof(Maker)] = Maker.ToString();
+            json[nameof(Model)] = Model.ToString();
+            json[nameof(DevName)] = DevName.ToString();
+            json[nameof(DevType)] = DevType.ToString();
+            json[nameof(EventGroupID)] = EventGroupID.ToString();
+
+            return json;
+        }
+
+        public virtual void Deserialize(JObject json, SiteInfo site)
+        {
+            DBIdx = json[nameof(DBIdx)].ToString().ToInt();
+            ServerID = json[nameof(ServerID)].ToString().ToInt();
+            SiteID = json[nameof(SiteID)].ToString();
+            IP = json[nameof(IP)].ToString();
+            Port = json[nameof(Port)].ToString().ToInt();
+            UserID = json[nameof(UserID)].ToString();
+            UserPwd = json[nameof(UserPwd)].ToString();
+            Maker = json[nameof(Maker)].ToString();
+            Model = json[nameof(Model)].ToString();
+            DevName = json[nameof(DevName)].ToString();
+            EventGroupID = json[nameof(EventGroupID)].ToString().ToInt();
+            DevType = json[nameof(DevType)].ToString();
+            Site = site;
+        }
+
+        #endregion
 
     }
 }

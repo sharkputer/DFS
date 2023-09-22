@@ -1,6 +1,5 @@
 ﻿using DFSSvr.Web;
 using IctSkCommon.Utils;
-using log4net;
 using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
@@ -14,7 +13,6 @@ namespace DFSSvr.Model
 {
     public class LEDInfo : DeviceInfo
     {
-        private readonly ILog log = LogManager.GetLogger(typeof(LEDInfo));
         
 
         public override String MakeUpdateStatusQuery()
