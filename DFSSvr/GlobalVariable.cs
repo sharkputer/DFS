@@ -229,6 +229,10 @@ namespace DFSSvr
         // DB에 해당 이미지 저장 할지 유무
         public bool IsUploadDB { set; get; }
 
+        // 전광판에 문구 파일로 보낼지 여부
+        public bool IsUseNotDetectCar { set; get; }
+        public static string UseNotDetectCarImagePath = @"ImageData/DetectCar.png";
+
         // 이미지 저장 일수
         //public int SaveDays { set; get; }
 
@@ -551,6 +555,7 @@ namespace DFSSvr
             IsInsertDB = (AppConfiguration.GetAppConfig("IsInsertDB") == null ? false : Convert.ToBoolean(AppConfiguration.GetAppConfig("IsInsertDB").ToString()));
             IsSendLED = (AppConfiguration.GetAppConfig("IsSendLED") == null ? true : Convert.ToBoolean(AppConfiguration.GetAppConfig("IsSendLED").ToString()));
             IsUploadDB = (AppConfiguration.GetAppConfig("IsUploadDB") == null ? false : Convert.ToBoolean(AppConfiguration.GetAppConfig("IsUploadDB").ToString()));
+            IsUseNotDetectCar = (AppConfiguration.GetAppConfig("IsUseNotDetectCar") == null ? false : Convert.ToBoolean(AppConfiguration.GetAppConfig("IsUseNotDetectCar").ToString()));
             //SaveDays = (AppConfiguration.GetAppConfig("Save_Days") == null ? 1 : AppConfiguration.GetAppConfig("Save_Days").ToInt());
             FixSpeed = (AppConfiguration.GetAppConfig("FixSpeed") == null ? 0 : AppConfiguration.GetAppConfig("FixSpeed").ToInt());
             MaxSpeed = (AppConfiguration.GetAppConfig("MaxSpeed") == null ? -1 : AppConfiguration.GetAppConfig("MaxSpeed").ToInt());

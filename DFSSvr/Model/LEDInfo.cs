@@ -52,7 +52,7 @@ namespace DFSSvr.Model
             else if (DevType == "020")
             {
                 // Full Color LED ( 차량이미지 표시용)
-                Byte[] imgData = File.ReadAllBytes(carInfo.BackImagePath);
+                Byte[] imgData = GlobalVariable.Instance().IsUseNotDetectCar ? File.ReadAllBytes(GlobalVariable.UseNotDetectCarImagePath) : File.ReadAllBytes(carInfo.BackImagePath);
                 String strEncode = Convert.ToBase64String(imgData);
                 JObject obj = new JObject();
 
@@ -64,8 +64,8 @@ namespace DFSSvr.Model
                 //String strCarNum = Convert.ToBase64String(Encoding.Default.GetBytes(strTmpCarNum));
 
                 // 번호앞자리 XX 표시 
-                //strTmpCarNum = "xx" + strTmpCarNum.Substring(strTmpCarNum.Length - 5, 1) + "xx" + strTmpCarNum.Substring(strTmpCarNum.Length - 2);
-                strTmpCarNum = "xx" + strTmpCarNum.Substring(strTmpCarNum.Length - 5);
+                strTmpCarNum = "xx" + strTmpCarNum.Substring(strTmpCarNum.Length - 5, 1) + "xx" + strTmpCarNum.Substring(strTmpCarNum.Length - 2);
+                //strTmpCarNum = "xx" + strTmpCarNum.Substring(strTmpCarNum.Length - 5);
                 String strCarNum = Convert.ToBase64String(Encoding.Default.GetBytes(strTmpCarNum));
 
                 obj.Add("Road_pic", strEncode);
