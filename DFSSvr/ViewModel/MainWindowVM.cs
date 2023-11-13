@@ -142,7 +142,7 @@ namespace DFSSvr.ViewModel
         public void OnSetting()
         {
             // For Test
-            //DeleteOldFolder();
+            DeleteOldFolder();
 
         }
         #endregion
@@ -170,7 +170,7 @@ namespace DFSSvr.ViewModel
             }
             
             // 타이머에서 자동으로 실행 됨
-            //DeleteOldFolder();
+            DeleteOldFolder();
         }
 
         private void _statusTimer_Tick(object sender, EventArgs e)
@@ -185,52 +185,52 @@ namespace DFSSvr.ViewModel
             {
                 CurDay = DateTime.Now.Day;
 
-                //DeleteOldFolder();
+                DeleteOldFolder();
             }
         }
 
-        //public async void DeleteOldFolder()
-        //{
-        //    LogFile.WriteLog("=====================================================");
-        //    LogFile.WriteLog("이전 데이터 삭제 시작");
-        //    LogFile.WriteLog("=====================================================");
+        public async void DeleteOldFolder()
+        {
+            LogFile.WriteLog("=====================================================");
+            LogFile.WriteLog("이전 데이터 삭제 시작");
+            LogFile.WriteLog("=====================================================");
 
-        //    await Task.Run(() =>
-        //    {
-        //        string dir = AppDomain.CurrentDomain.BaseDirectory + $@"Result\";
-                
-        //        String [] folders = Directory.GetDirectories(dir);
+            await Task.Run(() =>
+            {
+                string dir = AppDomain.CurrentDomain.BaseDirectory + $@"Result\";
 
-        //        foreach (String f in folders)
-        //        {
-        //            string[] dayDir = f.Split(new char[] { '\\' }, StringSplitOptions.RemoveEmptyEntries);
+                String[] folders = Directory.GetDirectories(dir);
 
-        //            DateTime oldDay = DateTime.Now - TimeSpan.FromDays(GlobalVariable.Instance().SaveDays);
+                foreach (String f in folders)
+                {
+                    string[] dayDir = f.Split(new char[] { '\\' }, StringSplitOptions.RemoveEmptyEntries);
 
-        //            if (dayDir[dayDir.Length - 1].CompareTo(oldDay.ToString("yyyy_MM_dd")) < 0)
-        //            {
-        //                try
-        //                {
-        //                    GC.Collect();
-        //                    GC.WaitForPendingFinalizers();
-        //                    DirectoryInfo di = new DirectoryInfo(f);
-        //                    di.Delete(true);   // true 넣으면 파일 존재시에도 무조건 삭제
-        //                }
-        //                catch (Exception ex)
-        //                {
-        //                    LogFile.WriteLog(ex.Message);
-        //                    return;
-        //                }
-        //            }
-        //        }
-        //    });
+                    DateTime oldDay = DateTime.Now - TimeSpan.FromDays(GlobalVariable.Instance().SaveDays);
 
-        //    LogFile.WriteLog("=====================================================");
-        //    LogFile.WriteLog("이전 데이터 삭제 종료");
-        //    LogFile.WriteLog("=====================================================");
+                    if (dayDir[dayDir.Length - 1].CompareTo(oldDay.ToString("yyyy_MM_dd")) < 0)
+                    {
+                        try
+                        {
+                            GC.Collect();
+                            GC.WaitForPendingFinalizers();
+                            DirectoryInfo di = new DirectoryInfo(f);
+                            di.Delete(true);   // true 넣으면 파일 존재시에도 무조건 삭제
+                        }
+                        catch (Exception ex)
+                        {
+                            LogFile.WriteLog(ex.Message);
+                            return;
+                        }
+                    }
+                }
+            });
 
-        //    return;
-        //}
+            LogFile.WriteLog("=====================================================");
+            LogFile.WriteLog("이전 데이터 삭제 종료");
+            LogFile.WriteLog("=====================================================");
+
+            return;
+        }
 
         private void _systemTimer_Tick(object sender, EventArgs e)
         {
