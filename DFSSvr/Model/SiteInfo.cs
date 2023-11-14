@@ -143,12 +143,7 @@ namespace DFSSvr.Model
 
             foreach (LEDInfo led in LedList)
             {
-                Action act = () =>
-                {
-                    led.SendLEDData(carInfo);
-                };
-                Task t = new Task(act);
-                t.Start();
+                Task.Run(() => led.SendLEDData(carInfo));
             }
         }
 

@@ -406,7 +406,7 @@ namespace DFSSvr.Model
 
                 // DB Save
                 if (GlobalVariable.Instance().IsInsertDB)
-                    InsertDB(carInfo);
+                    Task.Run(()=>InsertDB(carInfo));
 
                 // 제주 화물차 운행제한
                 if (GlobalVariable.Instance().IsTruckCheck && 
@@ -489,7 +489,7 @@ namespace DFSSvr.Model
                 {
                     // LED 전광판에 전송
                     if (GlobalVariable.Instance().IsSendLED)
-                        Site.SendLEDData(carInfo);
+                        Task.Run(() => Site.SendLEDData(carInfo));
                 }                
 
                 // UI List Update
@@ -498,8 +498,12 @@ namespace DFSSvr.Model
 
                 // 이미지 서버에 업로드
                 if (GlobalVariable.Instance().IsUploadDB)
-                    if (!ReqUploadImageData(carInfo))
-                        MakeFailOverFile(carInfo);
+                    Task.Run(() =>
+                    {
+                        if (!ReqUploadImageData(carInfo))
+                            MakeFailOverFile(carInfo);
+                    });
+                    
 
             }
             catch( Exception ex)
