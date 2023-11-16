@@ -213,6 +213,9 @@ namespace DFSSvr
         public ServerInfo LedServer { set; get; }
         public ServerInfo ImageServer { set; get; }
 
+        public bool IsSendTP { get; set; }
+        public ServerInfo TPServer { get; set; }
+
         public int WebServerPort { set; get; }
 
         public MainWindowVM MainVM { set; get;}
@@ -752,6 +755,13 @@ namespace DFSSvr
 
             LogFile.WriteLog($"Led Server IP = {LedServer.IP}");
             LogFile.WriteLog($"Led Server Port = {LedServer.Port}");
+
+            IsSendTP = bool.Parse(AppConfiguration.GetAppConfig("IsSendTP") == null ? "false" : AppConfiguration.GetAppConfig("IsSendTP"));
+            if (IsSendTP)
+            {
+                string TPServerId = (AppConfiguration.GetAppConfig("TPServer") == null ? "40" : AppConfiguration.GetAppConfig("TPServer"));
+                TPServer = GetServerInfo(TPServerId);
+            }
         }
 
         public void LoadDFSSiteInfo()
