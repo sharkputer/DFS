@@ -503,8 +503,12 @@ namespace DFSSvr.Model
                         if (!ReqUploadImageData(carInfo))
                             MakeFailOverFile(carInfo);
                     });
-                    
 
+                // Send TP
+                if (GlobalVariable.Instance().IsSendTP)
+                {
+                    Task.Run(() => SendTPServerData(detectInfo));
+                }
             }
             catch( Exception ex)
             {
@@ -645,6 +649,37 @@ namespace DFSSvr.Model
             return Result;
         }
 
+        public async Task SendTPServerData(DetectCarInfo detectInfo)
+        {
+            try
+            {
+                string url = "";
+
+                JObject json = new JObject();
+
+                json["CAM_IP"] = IP.ToString();
+                json["CAR_NUM"] = detectInfo.LPRCarNum.ToString();
+                json["TIME"] = detectInfo.DetectTime.ToString("yyyyMMddHHmmss");
+                json["SPEED"] = detectInfo.CarSpeed.ToString();
+                Byte[] imgData = File.ReadAllBytes(detectInfo.BackImagePath);
+                json["IMAGE"] = Convert.ToBase64String(imgData);
+
+                ResponseData res = RequestPost(url, json);
+
+                if (res.IsSuccess)
+                {
+                    LogFile.WriteLog($"[{SiteID}] SendTPServerData Success CAR_NUM : {detectInfo.LPRCarNum}, SPEED : {detectInfo.CarSpeed}");
+                }
+                else
+                {
+                    LogFile.WriteLog($"[{SiteID}] SendTPServerData Failed CAR_NUM : {detectInfo.LPRCarNum}, SPEED : {detectInfo.CarSpeed}, Ex : {res.Ex.Message}");
+                }
+            }
+            catch (Exception ex)
+            {
+                LogFile.WriteLog($"[{SiteID}] SendTPServerData Error : {ex.Message}\n(Stack Trace)\n{ex.StackTrace}");
+            }
+        }
         public void InsertDB(DetectCarInfo recvData)
         {
             String strFileBack = recvData.BackImagePath.Replace(@"\", @"\\");
