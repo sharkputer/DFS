@@ -1,15 +1,20 @@
 ﻿using DFSSvr.Web;
 using IctSkCommon;
 using IctSkCommon.Utils;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using Rtsp;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Threading;
+using System.Xml;
+using static DFSSvr.Model.RTSPLPRMetaData;
 using static IctSkCommon.Client.WebClientRequest;
 
 namespace DFSSvr.Model
@@ -60,6 +65,434 @@ namespace DFSSvr.Model
 
         #endregion
 
+        #region [ RTSP ]
+        #region [Field]
+        RTSPClient rtspClient = null;
+        public const int H264_CODEC = 27;
+        public const int H265_CODEC = 173;
+        bool h264 = false;
+        bool h265 = false;
+        int nCodecID = 0;
+        int IsSuccess = 0;
+        bool ignoreEvent = true;
+        #endregion
+
+        #region [LPRInfoList]
+
+        Queue<string> _LPRInfoList_RTSP = new Queue<string>();
+
+        private ObservableCollection<RTSPLPRMetaData> _LPRList;
+        public ObservableCollection<RTSPLPRMetaData> LPRList
+        {
+            get { return (this._LPRList) ?? (this._LPRList = new ObservableCollection<RTSPLPRMetaData>()); }
+        }
+
+        object lockLPRInfoList_RTSP = new object();
+
+        string DequeueLPRList_RTSP()
+        {
+            lock (lockLPRInfoList_RTSP)
+            {
+                return _LPRInfoList_RTSP.Dequeue();
+            }
+        }
+
+        void EnqueueLPRList_RTSP(string data)
+        {
+            lock (lockLPRInfoList_RTSP)
+            {
+                _LPRInfoList_RTSP.Enqueue(data);
+            }
+        }
+
+        int CountLPRList_RTSP()
+        {
+            lock (lockLPRInfoList_RTSP)
+            {
+                return _LPRInfoList_RTSP.Count;
+            }
+        }
+
+        #endregion
+
+        public bool ConnectLPR_RTSP()
+        {
+            try
+            {
+                Disconnect();
+
+                string rtspUrl = "";
+
+                rtspUrl = $"rtsp://{IP}:{Port}/video1";
+
+                if (!String.IsNullOrEmpty(rtspUrl))
+                {
+                    if (rtspClient != null)
+                        Disconnect();
+
+                    _bIsThreadContinue = true;
+                    WorkerThread = new Thread(DoJob_RTSP);
+                    WorkerThread.IsBackground = true;
+                    WorkerThread.Start();
+
+                    rtspClient = new RTSPClient();
+                    rtspClient.Received_SPS_PPS += (byte[] sps, byte[] pps) =>
+                    {
+                        h264 = true;
+                        nCodecID = H264_CODEC;      // 27 -> H.264
+                    };
+
+                    rtspClient.Received_VPS_SPS_PPS += (byte[] vps, byte[] sps, byte[] pps) =>
+                    {
+                        h265 = true;
+                        nCodecID = H265_CODEC;     // 173 -> H.265(HEVC)
+                    };
+
+                    // Video Close Event Handler
+                    rtspClient.Received_Close += RtspClient_Received_Close;
+
+                    // Receive Metadata
+                    rtspClient.Received_Meta += RtspClient_Received_Meta;
+
+                    // Connect to RTSP Server
+                    rtspClient.Connect(rtspUrl,
+                        RTSPClient.RTP_TRANSPORT.TCP,
+                        RTSPClient.MEDIA_REQUEST.VIDEO_ONLY,
+                        UserID,
+                        UserPwd);
+                }
+
+                Thread.Sleep(3000);
+                ignoreEvent = false;
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                LogFile.WriteLog(ex.Message);
+                return false;
+            }
+        }
+
+        private void RtspClient_Received_Meta(string xmlData)
+        {
+            if (xmlData != null && !ignoreEvent)
+            {
+                Task.Run(() => Parse(xmlData));
+            }
+        }
+
+        private void DoJob_RTSP()
+        {
+            while (_bIsThreadContinue)
+            {
+                _threadEvent.WaitOne();
+                if (_bIsThreadContinue == false)
+                    break;
+
+                if (LPRList.Count > 0)
+                {
+                    RTSPLPRMetaData MetaData = new RTSPLPRMetaData();
+                    MetaData = LPRList[0];
+                    LPRList.RemoveAt(0);
+
+                    var ChildMetaData = LPRList.Where(item => item.Parent == MetaData.Parent);
+
+                    foreach (RTSPLPRMetaData childData in ChildMetaData)
+                    {
+                        if (!string.IsNullOrEmpty(childData.LPRCarNum)) MetaData.LPRCarNum = childData.LPRCarNum;
+                        if (!string.IsNullOrEmpty(childData.LPRImagePath)) MetaData.LPRImagePath = childData.LPRImagePath;
+                        if (!string.IsNullOrEmpty(childData.CarImagePath)) MetaData.CarImagePath = childData.CarImagePath;
+
+                        LPRList.Remove(childData);
+                    }
+
+                    DoProcRun_RTSP(MetaData);
+                }
+            }
+        }
+
+        public void DoProcRun_RTSP(RTSPLPRMetaData receiveData)
+        {
+            if (receiveData.LPRCarNum == "")
+                return;
+
+            try
+            {
+
+
+                int NowSpeed = 0;
+
+                if (Site.Radar != null)
+                {
+                    int ThresholdTimeMs = Site.Radar.RadarGetTimeMs;
+                    DateTime dt = DateTime.Now.AddMilliseconds(-1 * ThresholdTimeMs);
+
+                    try
+                    {
+                        if (DateTime.Compare(dt, Site.Radar.LastRecvTime) > 0)
+                        {
+                            return;
+                        }
+
+                        NowSpeed = int.Parse(Site.Radar.TargetSpeed);
+                    }
+                    catch
+                    {
+                        NowSpeed = 0;
+                    }
+
+                    receiveData.CarSpeed = (short)NowSpeed;
+
+                    if (NowSpeed == 0)
+                    {
+                        return;
+                    }
+
+                    if (receiveData._Direction == LPRMetadata.Direction.Out)
+                    {
+                        return;
+                    }
+                }
+                else
+                {
+                    NowSpeed = receiveData.CarSpeed;
+                }
+
+                LogFile.WriteLog($"({SiteID}) 번호판 ->{receiveData.LPRCarNum}, 속도->{NowSpeed}, 방향->{receiveData._Direction}");
+
+                //==============================================================================
+                // ==> Data 만들기
+                //==============================================================================
+                string dir = AppDomain.CurrentDomain.BaseDirectory + $@"Result\{DateTime.Now.ToString("yyyy_MM_dd")}\{SiteID}";
+                string limitDir = AppDomain.CurrentDomain.BaseDirectory + $@"Result\{DateTime.Now.ToString("yyyy_MM_dd")}\{SiteID}\under" + AppConfiguration.GetAppConfig("LIMIT_SPEED");
+                string truckDir = AppDomain.CurrentDomain.BaseDirectory + $@"Result\{DateTime.Now.ToString("yyyy_MM_dd")}\{SiteID}\truck";
+                string destFileName = "";
+                string strSpeed = receiveData.CarSpeed.ToString();
+
+                DateTime detectTime = DateTime.Now;
+
+                if (Directory.Exists(dir) == false)
+                    Directory.CreateDirectory(dir);
+
+                if (Directory.Exists(limitDir) == false)
+                    Directory.CreateDirectory(limitDir);
+
+                if (Directory.Exists(truckDir) == false)
+                    Directory.CreateDirectory(truckDir);
+
+                if (receiveData.CarSpeed > Convert.ToInt32(
+                    GlobalVariable.Instance().LimitSpeed))
+                {
+                    destFileName = dir;
+                }
+                else
+                {
+                    destFileName = limitDir;
+                }
+
+                destFileName += $@"\{detectTime.ToString("yyyy_MM_dd_HH_mm_ss_fff")}";
+                destFileName += $@"_{strSpeed}_{receiveData.LPRCarNum}.jpg";
+
+                String strDestLPRFileName = destFileName.Replace(".jpg", "_LPR.jpg");
+
+                receiveData.LPR_BackImage_Filename = destFileName;
+                receiveData.LPR_Image_Filename = strDestLPRFileName;
+
+                receiveData.SaveBackImage();
+                receiveData.SaveImage();
+
+                //==============================================================================
+                // [2020-12-05, By Pointor] - Site정보에 Operation Msg 전송
+                //==============================================================================
+                Site.OperMsg = $"[{detectTime.ToString("yyyy-MM-dd HH:mm:ss")}] - 차량번호 {receiveData.LPRCarNum} 인식되었습니다.";
+
+                //==============================================================================
+                // ==> Data 전송 및 저장
+                //==============================================================================
+                DetectCarInfo carInfo = new DetectCarInfo();
+                carInfo.CarSpeed = strSpeed;
+                carInfo.DetectTime = detectTime;
+                carInfo.CamName = this.DevName;
+                carInfo.BackImagePath = destFileName;
+                carInfo.LPRImagePath = strDestLPRFileName;
+                carInfo.LPRCarNum = receiveData.LPRCarNum;
+
+                // DB Save
+                if (GlobalVariable.Instance().IsInsertDB)
+                    InsertDB(carInfo);
+
+                // LED 전광판에 전송
+                if (GlobalVariable.Instance().IsSendLED)
+                    Site.SendLEDData(carInfo);
+
+                // UI List Update
+                if (GlobalVariable.Instance().MainVM != null)
+                    GlobalVariable.Instance().MainVM.AddCarInfo(carInfo);
+
+            }
+            catch (Exception ex)
+            {
+                LogFile.WriteLog(ex.Message);
+                return;
+            }
+        }
+
+        public void Parse(string xmlData)
+        {
+            try
+            {
+                RTSPLPRMetaData metaData = new RTSPLPRMetaData();
+                string Data = xmlData.Replace("tt:", "");
+                Data = Data.Replace("tod:", "");
+
+                XmlDocument doc = new XmlDocument();
+                doc.LoadXml(Data);
+
+                string jsonString = JsonConvert.SerializeXmlNode(doc);
+                JObject jsonObject = JObject.Parse(jsonString);
+
+                if (jsonObject["MetaDataStream"]["Event"] != null) return;
+
+                bool isArray = jsonObject.SelectToken("$.MetaDataStream.VideoAnalytics.Frame.Object") is JArray;
+                var Object = jsonObject["MetaDataStream"]["VideoAnalytics"]["Frame"]["Object"];
+
+                if (isArray == false)
+                {
+                    // LPR Number Data
+
+                    // 이벤트가 여러개 들어오는데, 그 중 이미 보낸 데이터를 한번 더 보내는 경우 발견. 처리 안함.
+                    if (Object["@Parent"] == null) return;
+
+                    metaData.Parent = Object["@Parent"].ToString();
+                    metaData.LPRCarNum = Object["Appearance"]["LicensePlateInfo"]["PlateNumber"]["#text"].ToString();
+
+                    LPRList.Add(metaData);
+                } else if (isArray == true)
+                {
+                    foreach(JObject obj in Object)
+                    {
+                        // LPR Data
+                        if (Object["@ObjectId"] != null && Object["@Parent"] != null)
+                        {
+                            metaData.Parent = Object["@Parent"].ToString();
+                            metaData.LPRImagePath = Object["Appearance"]["ImageRef"].ToString();
+                        } 
+                        // Car Data
+                        else if (Object["@ObjectId"] != null && Object["@Parent"] == null)
+                        {
+                            metaData.Parent = Object["@ObjectId"].ToString();
+                            metaData.CarImagePath = Object["Appearance"]["ImageRef"].ToString();
+                        } else
+                        {
+                            return;
+                        }
+
+                        LPRList.Add(metaData);
+                    }
+                }
+
+                return;
+            } catch (Exception ex)
+            {
+                LogFile.WriteLog(ex.Message);
+                return;
+            }
+        }
+
+        #region [ 데이터 가공 함수 (XML) ]
+        //private RTSPLPRMetaData Parse(string xmlData)
+        //{
+        //    try
+        //    {
+        //        RTSPLPRMetaData MetaData = new RTSPLPRMetaData();
+
+        //        string[] xmlArray = xmlData.Split(new[] { "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" }, StringSplitOptions.RemoveEmptyEntries);
+
+        //        foreach (string xmlPart in xmlArray)
+        //        {
+        //            string Data = xmlPart.Replace("tt:", "");
+        //            Data = Data.Replace("tod:", "");
+
+        //            XmlDocument xmlDoc = new XmlDocument();
+        //            xmlDoc.LoadXml(Data);
+
+        //            XmlNode videoAnalyticsNode = xmlDoc.SelectSingleNode("MetaDataStream/VideoAnalytics");
+
+        //            if (videoAnalyticsNode == null) return null;
+
+        //            XmlNodeList Objects = videoAnalyticsNode.SelectNodes("Frame/Object");
+
+        //            MetaData.CamName = DevName;
+        //            if (Objects.Count == 1)
+        //            {
+        //                MetaData.Type = DataType.L;
+        //                MetaData.Parent = Objects[0].Attributes["Parent"].Value;
+        //                XmlNode CarNum = xmlDoc.SelectSingleNode("MetaDataStream/VideoAnalytics/Frame/Object/Appearance/LicensePlateInfo/PlateNumber");
+        //                MetaData.LPRCarNum = CarNum.InnerText;
+
+        //            }
+        //            else if (Objects.Count == 2)
+        //            {
+        //                MetaData.Type = DataType.C;
+        //                foreach (XmlNode Object in Objects)
+        //                {
+        //                    if (Object.Attributes["ObjectId"].Value.ToInt() < 10000)
+        //                    {
+        //                        MetaData.CarImagePath = Object.SelectSingleNode("Appearance/ImageRef").InnerText;
+        //                        MetaData.DetectTime = Object.SelectSingleNode("Appearance/CaptureTime").InnerText;
+        //                    } else
+        //                    {
+        //                        MetaData.Parent = Object.Attributes["Parent"].Value;
+        //                        MetaData.LPRImagePath = Object.SelectSingleNode("Appearance/ImageRef").InnerText;
+        //                    }
+        //                }
+        //            }
+        //            else
+        //            {
+        //                System.Diagnostics.Debug.Write($"Meta Data is missing.");
+        //            }
+        //        }
+
+        //        return MetaData;
+        //    }
+        //    catch (XmlException e)
+        //    {
+        //        System.Diagnostics.Debug.Write($"XML 파싱 오류: {e.Message}");
+        //        return null;
+        //    }
+        //}
+        #endregion
+
+        public void Disconnect()
+        {
+            LogFile.WriteLog("Camera Disconnect !!!!");
+
+            if (rtspClient != null)
+            {
+                if (IsSuccess == 1)
+                {
+                    rtspClient.Stop();
+                    rtspClient.Stop();
+                }
+                rtspClient.Stop();
+                rtspClient.Stop();
+            }
+        }
+
+        private void RtspClient_Received_Close()
+        {
+            h264 = false;
+            h265 = false;
+
+            nCodecID = 0;
+            IsSuccess = 0;
+
+            rtspClient.Received_Close -= RtspClient_Received_Close;
+            rtspClient.Received_Meta -= RtspClient_Received_Meta;
+        }
+        #endregion [ RTSP ]
+
         public CameraInfo() : 
             base()
         {
@@ -68,7 +501,6 @@ namespace DFSSvr.Model
             _connectCheckTimer.Interval = TimeSpan.FromMinutes(3);
             _connectCheckTimer.Start();
         }
-
 
         public bool ConnectLPR()
         {
@@ -690,8 +1122,16 @@ namespace DFSSvr.Model
 
         public String GetRtspURL()
         {
-            //String url = $"rtsp://{IP}/sub";
-            String url = $"rtsp://{IP}/sub";
+            String url = "";
+
+            if (DevType == "032")
+            {
+                url = $"rtsp://{IP}:{Port}/video1";
+            } else
+            {
+                url = $"rtsp://{IP}/sub";
+            }
+
             return url;
         }
 
@@ -735,6 +1175,5 @@ namespace DFSSvr.Model
             File.Copy(detectinfo.LPRImagePath, LPRImageFilePath, true);
             File.Copy(detectinfo.BackImagePath, BackImageFilenamePath, true);
         }
-
     }
 }

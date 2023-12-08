@@ -99,7 +99,13 @@ namespace DFSSvr.Model
         {
             if (CamInfo != null)
             {
-                CamInfo.ConnectLPR();
+                if (CamInfo.DevType == "032")
+                {
+                    CamInfo.ConnectLPR_RTSP();
+                } else
+                {
+                    CamInfo.ConnectLPR();
+                }
             }
 
             if (Radar != null)
