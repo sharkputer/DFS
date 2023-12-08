@@ -881,6 +881,10 @@ namespace DFSSvr
                             {
                                 dev = new RadarInfo();
                                 site.Radar = (RadarInfo)dev;
+                            } else if (strDevType == "032")
+                            {
+                                dev = new CameraInfo();
+                                site.CamInfo = (CameraInfo)dev;
                             }
 
                             if (dev == null)

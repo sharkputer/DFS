@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using static DFSSvr.Model.LPRMetadata;
 
 namespace DFSSvr.Model
 {
@@ -215,6 +216,65 @@ namespace DFSSvr.Model
                                           "Indigo",
                                           "Unknown"
                                       };
+        }
+    }
+
+    public class RTSPLPRMetaData
+    {
+        public Direction _Direction = Direction.Unknown;
+        public string Parent { get; set; }
+        public string CamName { get; set; }
+        public string LPRCarNum { get; set; }
+        public Int16 CarSpeed { get; set; }
+        public string LPRImagePath { get; set; }
+        public string CarImagePath { get; set; }
+        public String LPR_Image_Filename { set; get; }
+        public String LPR_BackImage_Filename { set; get; }
+        public List<LPRChunk> ImageList = new List<LPRChunk>();
+
+        public bool SaveBackImage()
+        {
+            if (LPR_BackImage_Filename == "")
+                return false;
+
+            if (ImageList.Count < 1)
+                return false;
+
+            if (ImageList[0].ChunkSize < 1 || ImageList[0].ChunkData == null)
+                return false;
+
+            SaveImage(LPR_BackImage_Filename, ImageList[0].ChunkData);
+
+            return true;
+        }
+
+        public bool SaveImage()
+        {
+            if (LPR_Image_Filename == "")
+                return false;
+
+            if (ImageList.Count < 2)
+                return false;
+
+            if (ImageList[1].ChunkSize < 1 || ImageList[1].ChunkData == null)
+                return false;
+
+            SaveImage(LPR_Image_Filename, ImageList[1].ChunkData);
+
+            return true;
+        }
+
+        private void SaveImage(String filePath, Byte[] data)
+        {
+            try
+            {
+                File.WriteAllBytes(filePath, data);
+            }
+            catch (IOException ex)
+            {
+                System.Diagnostics.Debug.WriteLine("SaveImage (Exception) ==> " + ex.Message);
+                return;
+            }
         }
     }
 }
