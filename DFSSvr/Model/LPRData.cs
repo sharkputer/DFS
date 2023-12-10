@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Net;
 using System.Text;
 using System.Threading.Tasks;
 using static DFSSvr.Model.LPRMetadata;
@@ -230,20 +231,16 @@ namespace DFSSvr.Model
         public string CarImagePath { get; set; }
         public String LPR_Image_Filename { set; get; }
         public String LPR_BackImage_Filename { set; get; }
-        public List<LPRChunk> ImageList = new List<LPRChunk>();
 
         public bool SaveBackImage()
         {
             if (LPR_BackImage_Filename == "")
                 return false;
 
-            if (ImageList.Count < 1)
-                return false;
-
-            if (ImageList[0].ChunkSize < 1 || ImageList[0].ChunkData == null)
-                return false;
-
-            SaveImage(LPR_BackImage_Filename, ImageList[0].ChunkData);
+            using (WebClient client = new WebClient())
+            {
+                client.DownloadFile(new Uri(CarImagePath), LPR_BackImage_Filename);
+            }
 
             return true;
         }
@@ -253,28 +250,12 @@ namespace DFSSvr.Model
             if (LPR_Image_Filename == "")
                 return false;
 
-            if (ImageList.Count < 2)
-                return false;
-
-            if (ImageList[1].ChunkSize < 1 || ImageList[1].ChunkData == null)
-                return false;
-
-            SaveImage(LPR_Image_Filename, ImageList[1].ChunkData);
+            using (WebClient client = new WebClient())
+            {
+                client.DownloadFile(new Uri(LPRImagePath), LPR_Image_Filename);
+            }
 
             return true;
-        }
-
-        private void SaveImage(String filePath, Byte[] data)
-        {
-            try
-            {
-                File.WriteAllBytes(filePath, data);
-            }
-            catch (IOException ex)
-            {
-                System.Diagnostics.Debug.WriteLine("SaveImage (Exception) ==> " + ex.Message);
-                return;
-            }
         }
     }
 }

@@ -7,6 +7,7 @@ using Rtsp;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -184,31 +185,53 @@ namespace DFSSvr.Model
 
         private void DoJob_RTSP()
         {
-            while (_bIsThreadContinue)
+            try
             {
-                _threadEvent.WaitOne();
-                if (_bIsThreadContinue == false)
-                    break;
-
-                if (LPRList.Count > 0)
+                while (_bIsThreadContinue)
                 {
-                    RTSPLPRMetaData MetaData = new RTSPLPRMetaData();
-                    MetaData = LPRList[0];
-                    LPRList.RemoveAt(0);
-
-                    var ChildMetaData = LPRList.Where(item => item.Parent == MetaData.Parent);
-
-                    foreach (RTSPLPRMetaData childData in ChildMetaData)
+                    if (LPRList.Count > 0)
                     {
-                        if (!string.IsNullOrEmpty(childData.LPRCarNum)) MetaData.LPRCarNum = childData.LPRCarNum;
-                        if (!string.IsNullOrEmpty(childData.LPRImagePath)) MetaData.LPRImagePath = childData.LPRImagePath;
-                        if (!string.IsNullOrEmpty(childData.CarImagePath)) MetaData.CarImagePath = childData.CarImagePath;
+                        RTSPLPRMetaData MetaData = new RTSPLPRMetaData();
+                        MetaData = LPRList[0];
+                        LPRList.RemoveAt(0);
 
-                        LPRList.Remove(childData);
+                        Stopwatch stopwatch = new Stopwatch();
+                        stopwatch.Start();
+
+                        while (true)
+                        {
+                            if(stopwatch.ElapsedMilliseconds >= 3000)
+                            {
+                                LogFile.WriteLog("stopwatch time out.");
+                                break;
+                            }
+
+                            List<RTSPLPRMetaData> ChildMetaData = LPRList.Where(item => item.Parent == MetaData.Parent).ToList();
+
+                            ChildMetaData.ToList().ForEach(item =>
+                            {
+                                if (!string.IsNullOrEmpty(item.LPRCarNum)) MetaData.LPRCarNum = item.LPRCarNum;
+                                if (!string.IsNullOrEmpty(item.LPRImagePath)) MetaData.LPRImagePath = item.LPRImagePath;
+                                if (!string.IsNullOrEmpty(item.CarImagePath)) MetaData.CarImagePath = item.CarImagePath;
+
+                                LPRList.Remove(item);
+                            });
+
+                            if (MetaData.LPRCarNum != null && MetaData.LPRImagePath != null && MetaData.CarImagePath != null)
+                            {
+                                DoProcRun_RTSP(MetaData);
+                                break;
+                            }
+
+                            Thread.Sleep(100);
+                        }
                     }
-
-                    DoProcRun_RTSP(MetaData);
                 }
+            }
+            catch(Exception ex)
+            {
+                LogFile.WriteLog(ex.Message);
+                return;
             }
         }
 
@@ -373,16 +396,16 @@ namespace DFSSvr.Model
                     foreach(JObject obj in Object)
                     {
                         // LPR Data
-                        if (Object["@ObjectId"] != null && Object["@Parent"] != null)
+                        if (obj["@ObjectId"] != null && obj["@Parent"] != null)
                         {
-                            metaData.Parent = Object["@Parent"].ToString();
-                            metaData.LPRImagePath = Object["Appearance"]["ImageRef"].ToString();
+                            metaData.Parent = obj["@Parent"].ToString();
+                            metaData.LPRImagePath = obj["Appearance"]["ImageRef"].ToString();
                         } 
                         // Car Data
-                        else if (Object["@ObjectId"] != null && Object["@Parent"] == null)
+                        else if (obj["@ObjectId"] != null && obj["@Parent"] == null)
                         {
-                            metaData.Parent = Object["@ObjectId"].ToString();
-                            metaData.CarImagePath = Object["Appearance"]["ImageRef"].ToString();
+                            metaData.Parent = obj["@ObjectId"].ToString();
+                            metaData.CarImagePath = obj["Appearance"]["ImageRef"].ToString();
                         } else
                         {
                             return;
