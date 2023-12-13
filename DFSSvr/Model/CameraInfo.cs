@@ -784,7 +784,6 @@ namespace DFSSvr.Model
                     if (rtspClient != null)
                         Disconnect();
 
-                    _bIsThreadContinue = true;
                     WorkerThread = new Thread(DoJob_RTSP);
                     WorkerThread.IsBackground = true;
                     WorkerThread.Start();
@@ -812,8 +811,8 @@ namespace DFSSvr.Model
                         UserPwd);
                 }
 
-                // 프로그램 시작시, 들어오는 데이터로 인해, 3초 후 처리 시작
-                Thread.Sleep(3000);
+                // 프로그램 시작시, 들어오는 데이터로 인해 대기 후 시작.
+                Thread.Sleep(1000);
                 ignoreEvent = false;
 
                 return true;
@@ -829,7 +828,7 @@ namespace DFSSvr.Model
         {
             try
             {
-                while (_bIsThreadContinue)
+                while (true)
                 {
                     if (LPRList.Count > 0)
                     {
@@ -842,8 +841,11 @@ namespace DFSSvr.Model
 
                         while (true)
                         {
-                            // 3초 타이머
-                            if (stopwatch.ElapsedMilliseconds >= 3000) break;
+                            if (stopwatch.ElapsedMilliseconds >= 6500)
+                            {
+                                LogFile.WriteLog("[DoJob_RTSP] time out.");
+                                break;
+                            }
 
                             List<RTSPLPRMetaData> ChildMetaData = LPRList.Where(item => item.Parent == MetaData.Parent).ToList();
 
@@ -856,18 +858,19 @@ namespace DFSSvr.Model
                                 LPRList.Remove(item);
                             });
 
-                            if (MetaData.CarSpeed == 0)
+                            // 데이터 수집 완료 구문
+                            if (MetaData.LPRCarNum != null && MetaData.LPRImagePath != null && MetaData.CarImagePath != null)
                             {
                                 if (CarSpeedList.Count > 0)
                                 {
                                     MetaData.CarSpeed = (short)CarSpeedList[0];
                                     CarSpeedList.RemoveAt(0);
+                                } else
+                                {
+                                    // 차량 속도 수동 설정
+                                    MetaData.CarSpeed = (short)GlobalVariable.Instance().AvgCarSpeed;
                                 }
-                            }
 
-                            // 데이터 수집 완료 구문
-                            if (MetaData.LPRCarNum != null && MetaData.LPRImagePath != null && MetaData.CarImagePath != null)
-                            {
                                 DoProcRun_RTSP(MetaData);
                                 break;
                             }
@@ -879,7 +882,7 @@ namespace DFSSvr.Model
             }
             catch (Exception ex)
             {
-                LogFile.WriteLog(ex.Message);
+                LogFile.WriteLog($"[DoJob_RTSP] {ex.Message}");
                 return;
             }
         }
@@ -972,7 +975,8 @@ namespace DFSSvr.Model
                 //==============================================================================
                 // [2020-12-05, By Pointor] - Site정보에 Operation Msg 전송
                 //==============================================================================
-                Site.OperMsg = $"[{detectTime.ToString("yyyy-MM-dd HH:mm:ss")}] - 차량번호 {receiveData.LPRCarNum} 인식되었습니다.";
+                
+                Site.OperMsg = $"[{detectTime.ToString("yyyy-MM-dd HH:mm:ss")}] - 차량번호 {receiveData.LPRCarNum}";
 
                 //==============================================================================
                 // ==> Data 전송 및 저장
@@ -1000,7 +1004,7 @@ namespace DFSSvr.Model
             }
             catch (Exception ex)
             {
-                LogFile.WriteLog(ex.Message);
+                LogFile.WriteLog($"[DoProcRun_RTSP] {ex.Message}");
                 return;
             }
         }
@@ -1022,6 +1026,7 @@ namespace DFSSvr.Model
                 // 태그의 불필요 요소 제거
                 string Data = xmlData.Replace("tt:", "");
                 Data = Data.Replace("tod:", "");
+                Data = Data.Replace("wsnt:", "");
 
                 // string to XML
                 XmlDocument doc = new XmlDocument();
@@ -1031,13 +1036,13 @@ namespace DFSSvr.Model
                 string jsonString = JsonConvert.SerializeXmlNode(doc);
                 JObject jsonObject = JObject.Parse(jsonString);
 
-                // VideoAnalytics 데이터만 처리 (Event  데이터 처리 X)
+                LogFile.WriteLog($"Receive Data : {jsonString}");
+
                 if (jsonObject["MetaDataStream"]["Event"] != null)
                 {
-                    var SimpleItem = jsonObject["MetaDataStream"]["Event"]["NotificationMessage"]["Message"]["Message"]["Data"]["SimpleItem"];
-
-                    if (SimpleItem["@Name"] != null && SimpleItem["@Name"].ToString() == "Count")
+                    if (jsonObject["MetaDataStream"]["Event"]["NotificationMessage"]["Topic"]["#text"].ToString() == "tns1:RuleEngine/CountAggregation/Counter")
                     {
+                        var SimpleItem = jsonObject["MetaDataStream"]["Event"]["NotificationMessage"]["Message"]["Message"]["Data"]["SimpleItem"];
                         CarSpeedList.Add(SimpleItem["@Value"].ToInt());
                     }
                 }
@@ -1052,12 +1057,11 @@ namespace DFSSvr.Model
                     if (isArray == false)
                     {
                         // 이벤트가 여러개 들어오는데, 그 중 이미 보낸 데이터를 한번 더 보내는 경우 발견. 처리 안함.
-                        if (Object["@Parent"] == null) return;
-
-                        metaData.Parent = Object["@Parent"].ToString();
-                        metaData.LPRCarNum = Object["Appearance"]["LicensePlateInfo"]["PlateNumber"]["#text"].ToString();
-
-                        LPRList.Add(metaData);
+                        if (Object["@ObjectId"] != null && Object["@Parent"] != null)
+                        {
+                            metaData.Parent = Object["@Parent"].ToString();
+                            metaData.LPRCarNum = Object["Appearance"]["LicensePlateInfo"]["PlateNumber"]["#text"].ToString();
+                        }
                     }
                     // true => 차량 정보 관련 데이터
                     else if (isArray == true)
@@ -1065,24 +1069,23 @@ namespace DFSSvr.Model
                         foreach (JObject obj in Object)
                         {
                             // LPR Data
-                            if (obj["@ObjectId"] != null && obj["@Parent"] != null)
+                            if (obj["@ObjectId"] != null && obj["@Parent"] != null && obj["Appearance"]["ImageRef"] != null)
                             {
                                 metaData.Parent = obj["@Parent"].ToString();
                                 metaData.LPRImagePath = obj["Appearance"]["ImageRef"].ToString();
                             }
                             // Car Data
-                            else if (obj["@ObjectId"] != null && obj["@Parent"] == null)
+                            else if (obj["@ObjectId"] != null && obj["@Parent"] == null && obj["Appearance"]["ImageRef"] != null)
                             {
                                 metaData.Parent = obj["@ObjectId"].ToString();
                                 metaData.CarImagePath = obj["Appearance"]["ImageRef"].ToString();
                             }
-                            else
-                            {
-                                return;
-                            }
-
-                            LPRList.Add(metaData);
                         }
+                    }
+
+                    if (metaData != null)
+                    {
+                        LPRList.Add(metaData);
                     }
                 }
 
@@ -1090,7 +1093,7 @@ namespace DFSSvr.Model
             }
             catch (Exception ex)
             {
-                LogFile.WriteLog(ex.Message);
+                LogFile.WriteLog($"[Parse] {ex.Message}");
                 return;
             }
         }
