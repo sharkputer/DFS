@@ -387,7 +387,7 @@ namespace DFSSvr
                 {
                     try
                     {
-                        DateTime DirDate = DateTime.ParseExact(ResultSiteDayDir.Name, "yyyy-MM-dd", null);
+                        DateTime DirDate = DateTime.ParseExact(ResultSiteDayDir.Name, "yyyy_MM_dd", null);
 
                         if (DateTime.Compare(RemoveStartDay, DirDate) >= 0)
                         {
@@ -717,6 +717,7 @@ namespace DFSSvr
 
             PlatformServer.IDx = Convert.ToInt32(PlatformServerID);
             LogFile.WriteLog($"Platform Server ID = {PlatformServer.IDx}");
+            LogFile.WriteLog($"Platform Server IP = {PlatformServer.IP}, Port = {PlatformServer.Port}");
 
             if (PlatformServer.IP != "127.0.0.1")
             {
@@ -960,9 +961,10 @@ namespace DFSSvr
         public int ExecuteQuery(String strQuery)
         {
             int ret = 0;
+            string connStr = "";
             try
             {
-                string connStr = DBInfo.GetConnectString();
+                connStr = DBInfo.GetConnectString();
 
                 using (MySqlConnection conn = new MySqlConnection(connStr))
                 {
@@ -974,7 +976,7 @@ namespace DFSSvr
             }
             catch (Exception ex)
             {
-                LogFile.WriteLog($"Query Falied ===> {strQuery} : {ex.Message}");
+                LogFile.WriteLog($"Query Falied ===> (Conn)\n{connStr}\n(Query)\n{strQuery}\n(Message)\n{ex.Message}");
                 return 0;
             }
 
@@ -984,9 +986,10 @@ namespace DFSSvr
         public int ExecutePlatformQuery(String strQuery)
         {
             int ret = 0;
+            string connStr = "";
             try
             {
-                string connStr = PlatformDBInfo.GetConnectString();
+                connStr = PlatformDBInfo.GetConnectString();
 
                 using (MySqlConnection conn = new MySqlConnection(connStr))
                 {
@@ -998,7 +1001,7 @@ namespace DFSSvr
             }
             catch (Exception ex)
             {
-                LogFile.WriteLog($"ExecutePlatformQuery Falied ===> {strQuery} : {ex.Message}");
+                LogFile.WriteLog($"Query ExecutePlatformQuery ===> (Conn)\n{connStr}\n(Query)\n{strQuery}\n(Message)\n{ex.Message}");
                 return 0;
             }
 
