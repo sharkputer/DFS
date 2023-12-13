@@ -722,7 +722,7 @@ namespace DFSSvr
             if (PlatformServer.IP != "127.0.0.1")
             {
                 PlatformDBInfo.DBIP = PlatformServer.IP;
-                PlatformDBInfo.DBPort = PlatformServer.Port.ToString();
+                PlatformDBInfo.DBPort = "3306";
             }
             else
             {
