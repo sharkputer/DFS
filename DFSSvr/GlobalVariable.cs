@@ -242,6 +242,12 @@ namespace DFSSvr
         public int RadarGetTimeMs { get; set; }
 
         //==============================================================================        
+        // 관악 카메라 속도 검지시, 레이더 X
+        //==============================================================================
+        public int AvgCarSpeed { get; set; }
+
+
+        //==============================================================================        
         // 제주 4.5톤 화물 운행 제한
         //==============================================================================
         public bool IsTruckCheck { set; get; }
@@ -555,6 +561,11 @@ namespace DFSSvr
             FixSpeed = (AppConfiguration.GetAppConfig("FixSpeed") == null ? 0 : AppConfiguration.GetAppConfig("FixSpeed").ToInt());
             MaxSpeed = (AppConfiguration.GetAppConfig("MaxSpeed") == null ? -1 : AppConfiguration.GetAppConfig("MaxSpeed").ToInt());
             RadarGetTimeMs = (AppConfiguration.GetAppConfig("RadarGetTimeMs") == null ? 2000 : AppConfiguration.GetAppConfig("RadarGetTimeMs").ToInt());
+
+            //==============================================================================
+            // 관악 카메라 속도 검지시, 레이더 X
+            //==============================================================================
+            AvgCarSpeed = (AppConfiguration.GetAppConfig("AvgCarSpeed") == null ? 20 : AppConfiguration.GetAppConfig("AvgCarSpeed").ToInt());
 
             //==============================================================================
             // 2021-04-19, By Pointor - 제주 4.5 톤 이상 연계
