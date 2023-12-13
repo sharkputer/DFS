@@ -192,6 +192,12 @@ namespace DFSSvr
             get { return (this._DBInfo) ?? (this._DBInfo = new DatabaseInfo()); }
         }
 
+        private DatabaseInfo _PlatformDBInfo;
+        public DatabaseInfo PlatformDBInfo
+        {
+            get { return (this._PlatformDBInfo) ?? (this._PlatformDBInfo = new DatabaseInfo()); }
+        }
+
 
         private ObservableCollection<SiteInfo> _Sites;
         public ObservableCollection<SiteInfo> Sites
@@ -277,6 +283,7 @@ namespace DFSSvr
             LogFile.WriteLog("DFS 프로그램을 시작합니다.");
 
             DBInfo.LoadDBInfo();
+            PlatformDBInfo.LoadDBInfo();
 
             LoadSettingValue();
 
@@ -711,6 +718,17 @@ namespace DFSSvr
             PlatformServer.IDx = Convert.ToInt32(PlatformServerID);
             LogFile.WriteLog($"Platform Server ID = {PlatformServer.IDx}");
 
+            if (PlatformServer.IP != "127.0.0.1")
+            {
+                PlatformDBInfo.DBIP = PlatformServer.IP;
+                PlatformDBInfo.DBPort = PlatformServer.Port.ToString();
+            }
+            else
+            {
+                _PlatformDBInfo = null;
+            }
+            
+
             //-----------------------------------------------------------------------------
 
             String ImageServerID = (AppConfiguration.GetAppConfig("Image_Server_ID") == null ? "0" : AppConfiguration.GetAppConfig("Image_Server_ID"));
@@ -957,6 +975,30 @@ namespace DFSSvr
             catch (Exception ex)
             {
                 LogFile.WriteLog($"Query Falied ===> {strQuery} : {ex.Message}");
+                return 0;
+            }
+
+            return ret;
+        }
+
+        public int ExecutePlatformQuery(String strQuery)
+        {
+            int ret = 0;
+            try
+            {
+                string connStr = PlatformDBInfo.GetConnectString();
+
+                using (MySqlConnection conn = new MySqlConnection(connStr))
+                {
+                    conn.Open();
+                    MySqlCommand cmd = new MySqlCommand(@strQuery, conn);
+                    ret = cmd.ExecuteNonQuery();
+                    LogFile.WriteLog($"ExecutePlatformQuery Result : {ret} ===> {strQuery}");
+                }
+            }
+            catch (Exception ex)
+            {
+                LogFile.WriteLog($"ExecutePlatformQuery Falied ===> {strQuery} : {ex.Message}");
                 return 0;
             }
 

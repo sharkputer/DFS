@@ -507,7 +507,7 @@ namespace DFSSvr.Model
                 // Send TP
                 if (GlobalVariable.Instance().IsSendTP)
                 {
-                    Task.Run(() => SendTPServerData(detectInfo));
+                    Task.Run(() => SendTPServerData(carInfo));
                 }
             }
             catch( Exception ex)
@@ -653,7 +653,7 @@ namespace DFSSvr.Model
         {
             try
             {
-                string url = "";
+                string url = $"http://{GlobalVariable.Instance().TPServer.IP}:{GlobalVariable.Instance().TPServer.Port}/smartwalk/speedViolate.req";
 
                 JObject json = new JObject();
 
@@ -693,7 +693,7 @@ namespace DFSSvr.Model
                 $"'{this.DevName}', '{recvData.LPRCarNum}', '{recvData.DetectTime.ToString("yyyy-MM-dd HH:mm:ss")}', " +
                 $"{recvData.CarSpeed}, '{recvData.BackImagePath}', '{recvData.LPRImagePath}');";
 
-            int ret = GlobalVariable.Instance().ExecuteQuery(strQuery);
+            int ret = GlobalVariable.Instance().PlatformDBInfo != null ? GlobalVariable.Instance().ExecutePlatformQuery(strQuery) : GlobalVariable.Instance().ExecuteQuery(strQuery);
 
             if(ret == 1)
             {
