@@ -686,7 +686,7 @@ namespace DFSSvr
 
             //-----------------------------------------------------------------------------
 
-            String PlatformServerID = (AppConfiguration.GetAppConfig("Platform_Server_ID") == null ? "0" : AppConfiguration.GetAppConfig("Platform_Server_ID"));
+            String PlatformServerID = (AppConfiguration.GetAppConfig("Platform_Server_ID") == null ? "23" : AppConfiguration.GetAppConfig("Platform_Server_ID"));
             PlatformServer = GetServerInfo(PlatformServerID);
 
             if (PlatformServer == null)
@@ -731,7 +731,7 @@ namespace DFSSvr
 
             //-----------------------------------------------------------------------------
 
-            String ImageServerID = (AppConfiguration.GetAppConfig("Image_Server_ID") == null ? "0" : AppConfiguration.GetAppConfig("Image_Server_ID"));
+            String ImageServerID = (AppConfiguration.GetAppConfig("Image_Server_ID") == null ? "30" : AppConfiguration.GetAppConfig("Image_Server_ID"));
             ImageServer = GetServerInfo(ImageServerID);
 
             if (ImageServer == null)
