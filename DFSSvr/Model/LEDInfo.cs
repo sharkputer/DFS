@@ -30,6 +30,17 @@ namespace DFSSvr.Model
         {
             JObject root = new JObject();
 
+            int nowspeed = 0;
+
+            if (GlobalVariable.Instance().MaxSpeed != -1)
+            {
+                nowspeed = (int.Parse(carInfo.CarSpeed) + GlobalVariable.Instance().FixSpeed) > GlobalVariable.Instance().MaxSpeed ? GlobalVariable.Instance().MaxSpeed : (int.Parse(carInfo.CarSpeed) + GlobalVariable.Instance().FixSpeed);
+            }
+            else
+            {
+                nowspeed = int.Parse(carInfo.CarSpeed + GlobalVariable.Instance().FixSpeed;
+            }
+
             if (GlobalVariable.Instance().IsTruckCheck && carInfo.LedSendType == 1)
             {
                 // Full Color LED ( 차량이미지 표시용)
@@ -70,7 +81,7 @@ namespace DFSSvr.Model
 
                 obj.Add("Road_pic", strEncode);
                 obj.Add("Road_text", strCarNum);
-                obj.Add("Road_speed", carInfo.CarSpeed);
+                obj.Add("Road_speed", nowspeed);
 
                 JArray jArray = new JArray();
                 jArray.Add(obj);
@@ -78,7 +89,7 @@ namespace DFSSvr.Model
             }
             else if(DevType == "021")
             {
-                String strMsg = $"속도 : {carInfo.CarSpeed}km/h";
+                String strMsg = $"속도 : {nowspeed}km/h";
 
                 // 세로 전광판 (DFS Lite)
                 root["ip"] = this.IP;
