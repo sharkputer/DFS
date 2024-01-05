@@ -348,7 +348,8 @@ namespace DFSSvr.Model
                 string limitDir = AppDomain.CurrentDomain.BaseDirectory + $@"Result\{DateTime.Now.ToString("yyyy_MM_dd")}\{SiteID}\under" + AppConfiguration.GetAppConfig("LIMIT_SPEED");
                 string truckDir = AppDomain.CurrentDomain.BaseDirectory + $@"Result\{DateTime.Now.ToString("yyyy_MM_dd")}\{SiteID}\truck";
                 string destFileName = "";
-                string strSpeed = receiveData.MetaData.CarSpeed.ToString();
+                int MaxSpeed = GlobalVariable.Instance().MaxSpeed;
+                string strSpeed = receiveData.MetaData.CarSpeed > MaxSpeed ? MaxSpeed.ToString() : receiveData.MetaData.CarSpeed.ToString();
 
                 // 카메라에서 받은 시간
                 //DateTime detectTime = IctSkUtils.Utils.IctSkUtils.EpochFromLong_millisec(receiveData.MetaData.LPRTime);
