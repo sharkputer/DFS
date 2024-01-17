@@ -15,7 +15,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Threading;
 using System.Xml;
-using static DFSSvr.Model.RTSPLPRMetaData;
+using static DFSSvr.Model.LPRMetadata;
 using static IctSkCommon.Client.WebClientRequest;
 
 namespace DFSSvr.Model
@@ -759,16 +759,18 @@ namespace DFSSvr.Model
         int nCodecID = 0;
         int IsSuccess = 0;
         bool ignoreEvent = true;
+        public Direction _Direction = Direction.Unknown;
+
+        static public List<int> CarSpeedList = new List<int>();
+
+        static private List<MetaDataInfo> _MetaDataList;
+        static public List<MetaDataInfo> MetaDataList
+        {
+            get { return (_MetaDataList) ?? (_MetaDataList = new List<MetaDataInfo>()); }
+        }
         #endregion
 
-        private ObservableCollection<RTSPLPRMetaData> _LPRList;
-        public ObservableCollection<RTSPLPRMetaData> LPRList
-        {
-            get { return (this._LPRList) ?? (this._LPRList = new ObservableCollection<RTSPLPRMetaData>()); }
-        }
-
-        private List<int> CarSpeedList = new List<int>();
-
+        #region [ Method ]
         public bool ConnectLPR_RTSP()
         {
             try
@@ -783,10 +785,6 @@ namespace DFSSvr.Model
                 {
                     if (rtspClient != null)
                         Disconnect();
-
-                    WorkerThread = new Thread(DoJob_RTSP);
-                    WorkerThread.IsBackground = true;
-                    WorkerThread.Start();
 
                     rtspClient = new RTSPClient();
                     rtspClient.Received_SPS_PPS += (byte[] sps, byte[] pps) =>
@@ -824,70 +822,45 @@ namespace DFSSvr.Model
             }
         }
 
-        private void DoJob_RTSP()
+        private void RtspClient_Received_Meta(string xmlData)
         {
-            try
+            if (xmlData != null && !ignoreEvent)
             {
-                while (true)
-                {
-                    if (LPRList.Count > 0)
+                Task.Run(() => {
+                    MetaDataInfo metadata = Parse(xmlData);
+
+                    // 데이터 매핑 실패시
+                    if (metadata == null) return;
+
+                    // 데이터 존재 여부 확인
+                    MetaDataInfo Data = MetaDataList.Where(item => item.Parent == metadata.Parent).FirstOrDefault();
+
+                    if (Data == null)
                     {
-                        RTSPLPRMetaData MetaData = new RTSPLPRMetaData();
-                        MetaData = LPRList[0];
-                        LPRList.RemoveAt(0);
+                        // 데이터 미존재 시, 데이터 추가
+                        MetaDataList.Add(metadata);
 
-                        Stopwatch stopwatch = new Stopwatch();
-                        stopwatch.Start();
+                        MetaDataInfo MetaData = metadata.Run();
 
-                        while (true)
+                        if (MetaData != null)
                         {
-                            if (stopwatch.ElapsedMilliseconds >= 6500)
-                            {
-                                LogFile.WriteLog("[DoJob_RTSP] time out.");
-                                break;
-                            }
-
-                            List<RTSPLPRMetaData> ChildMetaData = LPRList.Where(item => item.Parent == MetaData.Parent).ToList();
-
-                            ChildMetaData.ToList().ForEach(item =>
-                            {
-                                if (!string.IsNullOrEmpty(item.LPRCarNum)) MetaData.LPRCarNum = item.LPRCarNum;
-                                if (!string.IsNullOrEmpty(item.LPRImagePath)) MetaData.LPRImagePath = item.LPRImagePath;
-                                if (!string.IsNullOrEmpty(item.CarImagePath)) MetaData.CarImagePath = item.CarImagePath;
-
-                                LPRList.Remove(item);
-                            });
-
-                            // 데이터 수집 완료 구문
-                            if (MetaData.LPRCarNum != null && MetaData.LPRImagePath != null && MetaData.CarImagePath != null)
-                            {
-                                if (CarSpeedList.Count > 0)
-                                {
-                                    MetaData.CarSpeed = (short)CarSpeedList[0];
-                                    CarSpeedList.RemoveAt(0);
-                                } else
-                                {
-                                    // 차량 속도 수동 설정
-                                    MetaData.CarSpeed = (short)GlobalVariable.Instance().AvgCarSpeed;
-                                }
-
-                                DoProcRun_RTSP(MetaData);
-                                break;
-                            }
-
-                            Thread.Sleep(100);
+                            DoProcRun_RTSP(MetaData);
                         }
+
+                        MetaDataList.Where(item => item.Parent == metadata.Parent).FirstOrDefault();
+                        MetaDataList.Remove(MetaData);
+                    } else
+                    {
+                        // 데이터 존재 시, 데이터 결합
+                        if (string.IsNullOrEmpty(Data.LPRCarNum)) Data.LPRCarNum = metadata.LPRCarNum;
+                        if (string.IsNullOrEmpty(Data.LPRImagePath)) Data.LPRImagePath = metadata.LPRImagePath;
+                        if (string.IsNullOrEmpty(Data.CarImagePath)) Data.CarImagePath = metadata.CarImagePath;
                     }
-                }
-            }
-            catch (Exception ex)
-            {
-                LogFile.WriteLog($"[DoJob_RTSP] {ex.Message}");
-                return;
+                });
             }
         }
 
-        public void DoProcRun_RTSP(RTSPLPRMetaData receiveData)
+        public void DoProcRun_RTSP(MetaDataInfo MetaData)
         {
             try
             {
@@ -895,6 +868,8 @@ namespace DFSSvr.Model
 
                 if (Site.Radar != null)
                 {
+                    LogFile.WriteLog("Radar Speed 값 사용.");
+
                     int ThresholdTimeMs = Site.Radar.RadarGetTimeMs;
                     DateTime dt = DateTime.Now.AddMilliseconds(-1 * ThresholdTimeMs);
 
@@ -912,24 +887,27 @@ namespace DFSSvr.Model
                         NowSpeed = 0;
                     }
 
-                    receiveData.CarSpeed = (short)NowSpeed;
-
                     if (NowSpeed == 0)
                     {
                         return;
                     }
 
-                    if (receiveData._Direction == LPRMetadata.Direction.Out)
+                    if (_Direction == LPRMetadata.Direction.Out)
                     {
                         return;
                     }
                 }
                 else
                 {
-                    NowSpeed = receiveData.CarSpeed;
+                    LogFile.WriteLog("Camera Speed 값 사용.");
+
+                    NowSpeed = CarSpeedList.LastOrDefault();
+
+                    // 속도 데이터 초기화
+                    CarSpeedList.Clear();
                 }
 
-                LogFile.WriteLog($"({SiteID}) 번호판 ->{receiveData.LPRCarNum}, 속도->{NowSpeed}, 방향->{receiveData._Direction}");
+                LogFile.WriteLog($"({SiteID}) 번호판 ->{MetaData.LPRCarNum}, 속도->{NowSpeed}, 방향->{_Direction}");
 
                 //==============================================================================
                 // ==> Data 만들기
@@ -938,7 +916,7 @@ namespace DFSSvr.Model
                 string limitDir = AppDomain.CurrentDomain.BaseDirectory + $@"Result\{DateTime.Now.ToString("yyyy_MM_dd")}\{SiteID}\under" + AppConfiguration.GetAppConfig("LIMIT_SPEED");
                 string truckDir = AppDomain.CurrentDomain.BaseDirectory + $@"Result\{DateTime.Now.ToString("yyyy_MM_dd")}\{SiteID}\truck";
                 string destFileName = "";
-                string strSpeed = receiveData.CarSpeed.ToString();
+                string strSpeed = NowSpeed.ToString();
 
                 DateTime detectTime = DateTime.Now;
 
@@ -951,7 +929,7 @@ namespace DFSSvr.Model
                 if (Directory.Exists(truckDir) == false)
                     Directory.CreateDirectory(truckDir);
 
-                if (receiveData.CarSpeed > Convert.ToInt32(
+                if (NowSpeed > Convert.ToInt32(
                     GlobalVariable.Instance().LimitSpeed))
                 {
                     destFileName = dir;
@@ -962,21 +940,21 @@ namespace DFSSvr.Model
                 }
 
                 destFileName += $@"\{detectTime.ToString("yyyy_MM_dd_HH_mm_ss_fff")}";
-                destFileName += $@"_{strSpeed}_{receiveData.LPRCarNum}.jpg";
+                destFileName += $@"_{strSpeed}_{MetaData.LPRCarNum}.jpg";
 
                 String strDestLPRFileName = destFileName.Replace(".jpg", "_LPR.jpg");
 
-                receiveData.LPR_BackImage_Filename = destFileName;
-                receiveData.LPR_Image_Filename = strDestLPRFileName;
+                MetaData.LPR_BackImage_Filename = destFileName;
+                MetaData.LPR_Image_Filename = strDestLPRFileName;
 
-                receiveData.SaveBackImage();
-                receiveData.SaveImage();
+                MetaData.SaveBackImage();
+                MetaData.SaveImage();
 
                 //==============================================================================
                 // [2020-12-05, By Pointor] - Site정보에 Operation Msg 전송
                 //==============================================================================
-                
-                Site.OperMsg = $"[{detectTime.ToString("yyyy-MM-dd HH:mm:ss")}] - 차량번호 {receiveData.LPRCarNum}";
+
+                Site.OperMsg = $"[{detectTime.ToString("yyyy-MM-dd HH:mm:ss")}] - 차량번호 {MetaData.LPRCarNum}";
 
                 //==============================================================================
                 // ==> Data 전송 및 저장
@@ -984,10 +962,10 @@ namespace DFSSvr.Model
                 DetectCarInfo carInfo = new DetectCarInfo();
                 carInfo.CarSpeed = strSpeed;
                 carInfo.DetectTime = detectTime;
-                carInfo.CamName = this.DevName;
+                carInfo.CamName = DevName;
                 carInfo.BackImagePath = destFileName;
                 carInfo.LPRImagePath = strDestLPRFileName;
-                carInfo.LPRCarNum = receiveData.LPRCarNum;
+                carInfo.LPRCarNum = MetaData.LPRCarNum;
 
                 // DB Save
                 if (GlobalVariable.Instance().IsInsertDB)
@@ -1009,19 +987,11 @@ namespace DFSSvr.Model
             }
         }
 
-        private void RtspClient_Received_Meta(string xmlData)
-        {
-            if (xmlData != null && !ignoreEvent)
-            {
-                Task.Run(() => Parse(xmlData));
-            }
-        }
-
-        public void Parse(string xmlData)
+        public MetaDataInfo Parse(string xmlData)
         {
             try
             {
-                RTSPLPRMetaData metaData = new RTSPLPRMetaData();
+                MetaDataInfo metaData = new MetaDataInfo();
 
                 // 태그의 불필요 요소 제거
                 string Data = xmlData.Replace("tt:", "");
@@ -1085,16 +1055,16 @@ namespace DFSSvr.Model
 
                     if (metaData != null)
                     {
-                        LPRList.Add(metaData);
+                        return metaData;
                     }
                 }
 
-                return;
+                return null;
             }
             catch (Exception ex)
             {
                 LogFile.WriteLog($"[Parse] {ex.Message}");
-                return;
+                return null;
             }
         }
 
@@ -1125,6 +1095,7 @@ namespace DFSSvr.Model
             rtspClient.Received_Close -= RtspClient_Received_Close;
             rtspClient.Received_Meta -= RtspClient_Received_Meta;
         }
-        #endregion [ RTSP ]
+        #endregion [ Method ]
+        #endregion [ gwanak ]
     }
 }
