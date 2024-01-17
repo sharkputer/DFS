@@ -219,43 +219,4 @@ namespace DFSSvr.Model
                                       };
         }
     }
-
-    public class RTSPLPRMetaData
-    {
-        public Direction _Direction = Direction.Unknown;
-        public string Parent { get; set; }
-        public string CamName { get; set; }
-        public string LPRCarNum { get; set; }
-        public Int16 CarSpeed { get; set; }
-        public string LPRImagePath { get; set; }
-        public string CarImagePath { get; set; }
-        public String LPR_Image_Filename { set; get; }
-        public String LPR_BackImage_Filename { set; get; }
-
-        public bool SaveBackImage()
-        {
-            if (LPR_BackImage_Filename == "")
-                return false;
-
-            using (WebClient client = new WebClient())
-            {
-                client.DownloadFile(new Uri(CarImagePath), LPR_BackImage_Filename);
-            }
-
-            return true;
-        }
-
-        public bool SaveImage()
-        {
-            if (LPR_Image_Filename == "")
-                return false;
-
-            using (WebClient client = new WebClient())
-            {
-                client.DownloadFile(new Uri(LPRImagePath), LPR_Image_Filename);
-            }
-
-            return true;
-        }
-    }
 }
