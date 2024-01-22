@@ -693,7 +693,7 @@ namespace DFSSvr.Model
                 $"'{this.DevName}', '{recvData.LPRCarNum}', '{recvData.DetectTime.ToString("yyyy-MM-dd HH:mm:ss")}', " +
                 $"{recvData.CarSpeed}, '{recvData.BackImagePath}', '{recvData.LPRImagePath}');";
 
-            int ret = GlobalVariable.Instance().PlatformDBInfo != null ? GlobalVariable.Instance().ExecutePlatformQuery(strQuery) : GlobalVariable.Instance().ExecuteQuery(strQuery);
+            int ret = GlobalVariable.Instance().PlatformDBInfo.DBPort != "0" ? GlobalVariable.Instance().ExecutePlatformQuery(strQuery) : GlobalVariable.Instance().ExecuteQuery(strQuery);
 
             if(ret == 1)
             {
