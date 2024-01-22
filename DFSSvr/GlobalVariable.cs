@@ -361,7 +361,7 @@ namespace DFSSvr
                 {
                     try
                     {
-                        DateTime DirDate = DateTime.ParseExact(TempSiteDayDir.Name, "yyyy-MM-dd", null);
+                        DateTime DirDate = DateTime.ParseExact(TempSiteDayDir.Name, "yyyy_MM_dd", null);
 
                         if (DateTime.Compare(RemoveStartDay, DirDate) >= 0)
                         {
@@ -383,21 +383,22 @@ namespace DFSSvr
 
             foreach (DirectoryInfo ResultSiteDir in ResultDir.GetDirectories())
             {
-                foreach (DirectoryInfo ResultSiteDayDir in ResultSiteDir.GetDirectories())
-                {
-                    try
-                    {
-                        DateTime DirDate = DateTime.ParseExact(ResultSiteDayDir.Name, "yyyy_MM_dd", null);
+                //foreach (DirectoryInfo ResultSiteDayDir in ResultSiteDir.GetDirectories())
+                //{
 
-                        if (DateTime.Compare(RemoveStartDay, DirDate) >= 0)
-                        {
-                            ResultSiteDayDir.Delete(true);
-                        }
-                    }
-                    catch (Exception ex)
+                //}
+                try
+                {
+                    DateTime DirDate = DateTime.ParseExact(ResultSiteDir.Name, "yyyy_MM_dd", null);
+
+                    if (DateTime.Compare(RemoveStartDay, DirDate) >= 0)
                     {
-                        LogFile.WriteLog($"DeleteResult() Error\n(Message)\n{ex.Message}\n(StackTrace)\n{ex.StackTrace}");
+                        ResultSiteDir.Delete(true);
                     }
+                }
+                catch (Exception ex)
+                {
+                    LogFile.WriteLog($"DeleteResult() Error\n(Message)\n{ex.Message}\n(StackTrace)\n{ex.StackTrace}");
                 }
             }
         }
@@ -716,8 +717,7 @@ namespace DFSSvr
             }
 
             PlatformServer.IDx = Convert.ToInt32(PlatformServerID);
-            LogFile.WriteLog($"Platform Server ID = {PlatformServer.IDx}");
-            LogFile.WriteLog($"Platform Server IP = {PlatformServer.IP}, Port = {PlatformServer.Port}");
+           
 
             if (PlatformServer.IP != "127.0.0.1")
             {
@@ -726,9 +726,20 @@ namespace DFSSvr
             }
             else
             {
-                _PlatformDBInfo = null;
+                PlatformDBInfo.DBPort = "0";
             }
-            
+
+            //if (PlatformDBInfo.DBPort != "0")
+            //{
+            //    LogFile.WriteLog($"Platform Server ID = {PlatformServer.IDx}");
+            //    LogFile.WriteLog($"Platform Server IP = {PlatformServer.IP}, Port = {PlatformServer.Port}");
+            //}
+            //else
+            //{
+            //    LogFile.WriteLog($"Platform Server is Null");
+
+            //}
+
 
             //-----------------------------------------------------------------------------
 
