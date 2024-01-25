@@ -230,7 +230,7 @@ namespace DFSSvr
         public bool IsUploadDB { set; get; }
 
         // 이미지 저장 일수
-        //public int SaveDays { set; get; }
+        public int SaveDays { set; get; }
 
         // 속도 보정 값
         public int FixSpeed { get; set; }
@@ -551,7 +551,7 @@ namespace DFSSvr
             IsInsertDB = (AppConfiguration.GetAppConfig("IsInsertDB") == null ? false : Convert.ToBoolean(AppConfiguration.GetAppConfig("IsInsertDB").ToString()));
             IsSendLED = (AppConfiguration.GetAppConfig("IsSendLED") == null ? true : Convert.ToBoolean(AppConfiguration.GetAppConfig("IsSendLED").ToString()));
             IsUploadDB = (AppConfiguration.GetAppConfig("IsUploadDB") == null ? false : Convert.ToBoolean(AppConfiguration.GetAppConfig("IsUploadDB").ToString()));
-            //SaveDays = (AppConfiguration.GetAppConfig("Save_Days") == null ? 1 : AppConfiguration.GetAppConfig("Save_Days").ToInt());
+            SaveDays = (AppConfiguration.GetAppConfig("Save_Days") == null ? 1 : AppConfiguration.GetAppConfig("Save_Days").ToInt());
             FixSpeed = (AppConfiguration.GetAppConfig("FixSpeed") == null ? 0 : AppConfiguration.GetAppConfig("FixSpeed").ToInt());
             MaxSpeed = (AppConfiguration.GetAppConfig("MaxSpeed") == null ? -1 : AppConfiguration.GetAppConfig("MaxSpeed").ToInt());
             RadarGetTimeMs = (AppConfiguration.GetAppConfig("RadarGetTimeMs") == null ? 2000 : AppConfiguration.GetAppConfig("RadarGetTimeMs").ToInt());
