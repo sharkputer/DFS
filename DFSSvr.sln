@@ -13,8 +13,6 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "libH26xDec", "..\ictskvideo
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RadarLib", "..\IctSkRadar\RadarLib\RadarLib.csproj", "{FD930D02-7A1E-4011-8112-A0E24662456E}"
 EndProject
-Project("{54435603-DBB4-11D2-8724-00A0C9A8B90C}") = "SetupDFSSvr", "SetupDFSSvr\SetupDFSSvr.vdproj", "{F6A78498-43A3-4231-8BB6-5F9EFF0F0AC4}"
-EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -83,12 +81,6 @@ Global
 		{FD930D02-7A1E-4011-8112-A0E24662456E}.Release|x64.Build.0 = Release|Any CPU
 		{FD930D02-7A1E-4011-8112-A0E24662456E}.Release|x86.ActiveCfg = Release|Any CPU
 		{FD930D02-7A1E-4011-8112-A0E24662456E}.Release|x86.Build.0 = Release|Any CPU
-		{F6A78498-43A3-4231-8BB6-5F9EFF0F0AC4}.Debug|Any CPU.ActiveCfg = Debug
-		{F6A78498-43A3-4231-8BB6-5F9EFF0F0AC4}.Debug|x64.ActiveCfg = Debug
-		{F6A78498-43A3-4231-8BB6-5F9EFF0F0AC4}.Debug|x86.ActiveCfg = Debug
-		{F6A78498-43A3-4231-8BB6-5F9EFF0F0AC4}.Release|Any CPU.ActiveCfg = Release
-		{F6A78498-43A3-4231-8BB6-5F9EFF0F0AC4}.Release|x64.ActiveCfg = Release
-		{F6A78498-43A3-4231-8BB6-5F9EFF0F0AC4}.Release|x86.ActiveCfg = Release
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
