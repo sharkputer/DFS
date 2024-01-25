@@ -832,30 +832,43 @@ namespace DFSSvr.Model
                     // 데이터 매핑 실패시
                     if (metadata == null) return;
 
-                    // 데이터 존재 여부 확인
-                    MetaDataInfo Data = MetaDataList.Where(item => item.Parent == metadata.Parent).FirstOrDefault();
+                    LogFile.WriteLog("### 1 ###");
 
-                    if (Data == null)
+                    MetaDataInfo MetaData = metadata.Run();
+
+                    LogFile.WriteLog("### 2 ###");
+
+                    if (MetaData != null)
                     {
-                        // 데이터 미존재 시, 데이터 추가
-                        MetaDataList.Add(metadata);
+                        LogFile.WriteLog("### 3 ###");
 
-                        MetaDataInfo MetaData = metadata.Run();
-
-                        if (MetaData != null)
-                        {
-                            DoProcRun_RTSP(MetaData);
-                        }
-
-                        MetaDataList.Where(item => item.Parent == metadata.Parent).FirstOrDefault();
-                        MetaDataList.Remove(MetaData);
-                    } else
-                    {
-                        // 데이터 존재 시, 데이터 결합
-                        if (string.IsNullOrEmpty(Data.LPRCarNum)) Data.LPRCarNum = metadata.LPRCarNum;
-                        if (string.IsNullOrEmpty(Data.LPRImagePath)) Data.LPRImagePath = metadata.LPRImagePath;
-                        if (string.IsNullOrEmpty(Data.CarImagePath)) Data.CarImagePath = metadata.CarImagePath;
+                        DoProcRun_RTSP(MetaData);
                     }
+
+                    //// 데이터 존재 여부 확인
+                    //MetaDataInfo Data = MetaDataList.Where(item => item.Parent == metadata.Parent).FirstOrDefault();
+
+                    //if (Data == null)
+                    //{
+                    //    // 데이터 미존재 시, 데이터 추가
+                    //    MetaDataList.Add(metadata);
+
+                    //    MetaDataInfo MetaData = metadata.Run();
+
+                    //    if (MetaData != null)
+                    //    {
+                    //        DoProcRun_RTSP(MetaData);
+                    //    }
+
+                    //    MetaDataList.Where(item => item.Parent == metadata.Parent).FirstOrDefault();
+                    //    MetaDataList.Remove(MetaData);
+                    //} else
+                    //{
+                    //    // 데이터 존재 시, 데이터 결합
+                    //    if (string.IsNullOrEmpty(Data.LPRCarNum)) Data.LPRCarNum = metadata.LPRCarNum;
+                    //    if (string.IsNullOrEmpty(Data.LPRImagePath)) Data.LPRImagePath = metadata.LPRImagePath;
+                    //    if (string.IsNullOrEmpty(Data.CarImagePath)) Data.CarImagePath = metadata.CarImagePath;
+                    //}
                 });
             }
         }
@@ -1008,15 +1021,16 @@ namespace DFSSvr.Model
 
                 LogFile.WriteLog($"Receive Data : {jsonString}");
 
-                if (jsonObject["MetaDataStream"]["Event"] != null)
-                {
-                    if (jsonObject["MetaDataStream"]["Event"]["NotificationMessage"]["Topic"]["#text"].ToString() == "tns1:RuleEngine/CountAggregation/Counter")
-                    {
-                        var SimpleItem = jsonObject["MetaDataStream"]["Event"]["NotificationMessage"]["Message"]["Message"]["Data"]["SimpleItem"];
-                        CarSpeedList.Add(SimpleItem["@Value"].ToInt());
-                    }
-                }
-                else if (jsonObject["MetaDataStream"]["VideoAnalytics"] != null)
+                //if (jsonObject["MetaDataStream"]["Event"] != null)
+                //{
+                //    if (jsonObject["MetaDataStream"]["Event"]["NotificationMessage"]["Topic"]["#text"].ToString() == "tns1:RuleEngine/CountAggregation/Counter")
+                //    {
+                //        var SimpleItem = jsonObject["MetaDataStream"]["Event"]["NotificationMessage"]["Message"]["Message"]["Data"]["SimpleItem"];
+                //        CarSpeedList.Add(SimpleItem["@Value"].ToInt());
+                //    }
+                //}
+                //else if (jsonObject["MetaDataStream"]["VideoAnalytics"] != null)
+                if (jsonObject["MetaDataStream"]["VideoAnalytics"] != null)
                 {
                     // Object의 Array 여부 확인
                     bool isArray = jsonObject.SelectToken("$.MetaDataStream.VideoAnalytics.Frame.Object") is JArray;
@@ -1024,37 +1038,42 @@ namespace DFSSvr.Model
                     var Object = jsonObject["MetaDataStream"]["VideoAnalytics"]["Frame"]["Object"];
 
                     // false => 번호 정보 관련 데이터
-                    if (isArray == false)
-                    {
-                        // 이벤트가 여러개 들어오는데, 그 중 이미 보낸 데이터를 한번 더 보내는 경우 발견. 처리 안함.
-                        if (Object["@ObjectId"] != null && Object["@Parent"] != null)
-                        {
-                            metaData.Parent = Object["@Parent"].ToString();
-                            metaData.LPRCarNum = Object["Appearance"]["LicensePlateInfo"]["PlateNumber"]["#text"].ToString();
-                        }
-                    }
+                    //if (isArray == false)
+                    //{
+                    //    // 이벤트가 여러개 들어오는데, 그 중 이미 보낸 데이터를 한번 더 보내는 경우 발견. 처리 안함.
+                    //    if (Object["@ObjectId"] != null && Object["@Parent"] != null)
+                    //    {
+                    //        metaData.Parent = Object["@Parent"].ToString();
+                    //        metaData.LPRCarNum = Object["Appearance"]["LicensePlateInfo"]["PlateNumber"]["#text"].ToString();
+                    //    }
+                    //}
                     // true => 차량 정보 관련 데이터
-                    else if (isArray == true)
+                    //else if (isArray == true)
+                    if (isArray == true)
                     {
+                        LogFile.WriteLog($"### 받은 데이터 ### : {Object}");
+
                         foreach (JObject obj in Object)
                         {
                             // LPR Data
-                            if (obj["@ObjectId"] != null && obj["@Parent"] != null && obj["Appearance"]["ImageRef"] != null)
+                            if (obj["@ObjectId"] != null && obj["Appearance"]["ImageRef"] != null && obj["Appearance"]["LicensePlateInfo"] != null)
                             {
-                                metaData.Parent = obj["@Parent"].ToString();
                                 metaData.LPRImagePath = obj["Appearance"]["ImageRef"].ToString();
+                                metaData.LPRCarNum = obj["Appearance"]["LicensePlateInfo"]["PlateNumber"]["#text"].ToString();
                             }
                             // Car Data
-                            else if (obj["@ObjectId"] != null && obj["@Parent"] == null && obj["Appearance"]["ImageRef"] != null)
+                            else if (obj["@ObjectId"] != null && obj["Appearance"]["ImageRef"] != null && obj["Appearance"]["LicensePlateInfo"] == null)
                             {
-                                metaData.Parent = obj["@ObjectId"].ToString();
                                 metaData.CarImagePath = obj["Appearance"]["ImageRef"].ToString();
                             }
                         }
+
+                        LogFile.WriteLog("### Parse 종료 ###");
                     }
 
                     if (metaData != null)
                     {
+                        LogFile.WriteLog("### Parse 종료 2 ###");
                         return metaData;
                     }
                 }

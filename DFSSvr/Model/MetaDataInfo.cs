@@ -16,7 +16,7 @@ namespace DFSSvr.Model
 {
     public class MetaDataInfo : CameraInfo
     {
-        public string Parent { get; set; }
+        //public string Parent { get; set; }
         public string LPRCarNum { get; set; }
         public string LPRImagePath { get; set; }
         public string CarImagePath { get; set; }
