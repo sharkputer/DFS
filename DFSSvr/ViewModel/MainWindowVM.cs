@@ -168,7 +168,7 @@ namespace DFSSvr.ViewModel
             {
                 s.ConnectDev();
             }
-            
+
             // 타이머에서 자동으로 실행 됨
             DeleteOldFolder();
         }
