@@ -831,17 +831,11 @@ namespace DFSSvr.Model
 
                     // 데이터 매핑 실패시
                     if (metadata == null) return;
-
-                    LogFile.WriteLog("### 1 ###");
-
+                    
                     MetaDataInfo MetaData = metadata.Run();
-
-                    LogFile.WriteLog("### 2 ###");
-
+                    
                     if (MetaData != null)
                     {
-                        LogFile.WriteLog("### 3 ###");
-
                         DoProcRun_RTSP(MetaData);
                     }
 
@@ -1051,8 +1045,6 @@ namespace DFSSvr.Model
                     //else if (isArray == true)
                     if (isArray == true)
                     {
-                        LogFile.WriteLog($"### 받은 데이터 ### : {Object}");
-
                         foreach (JObject obj in Object)
                         {
                             // LPR Data
@@ -1067,13 +1059,10 @@ namespace DFSSvr.Model
                                 metaData.CarImagePath = obj["Appearance"]["ImageRef"].ToString();
                             }
                         }
-
-                        LogFile.WriteLog("### Parse 종료 ###");
                     }
 
                     if (metaData != null)
                     {
-                        LogFile.WriteLog("### Parse 종료 2 ###");
                         return metaData;
                     }
                 }
