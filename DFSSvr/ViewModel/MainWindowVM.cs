@@ -171,7 +171,50 @@ namespace DFSSvr.ViewModel
 
             // 타이머에서 자동으로 실행 됨
             DeleteOldFolder();
+
+            _ContimeUpdateTimer = new System.Threading.Timer(ContimeUpdateTimer_Tick, null, TimeSpan.FromSeconds(0), TimeSpan.FromSeconds(60));
+
         }
+
+        #region [ 타이머, 데이터 전송 ]
+        private static System.Threading.Timer _ContimeUpdateTimer;
+
+        internal static void ResetTimer(TimeSpan newtime)
+        {
+            _ContimeUpdateTimer.Change(TimeSpan.FromSeconds(60), newtime);
+        }
+
+        private void ContimeUpdateTimer_Tick(object sender)
+        {
+            ContimeUpdateTimer();
+        }
+
+        private void ContimeUpdateTimer()
+        {
+            ServerInfo serin = GlobalVariable.Instance().DFSServer;
+            ObservableCollection<SiteInfo> SiteLi = GlobalVariable.Instance().Sites;
+            SiteInfo SiteSel = SiteLi[0];
+            int deviceId = serin.IDx;
+            string curTime = (DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
+            string siteID = SiteSel.SiteID;
+
+            try
+            {
+
+                string query = $"INSERT INTO tb_device_status_cur(site_id, device_id, con_time, text_data )" +
+                                $" VALUES ('{siteID}', {deviceId}, '{curTime}', " +
+                                $"'자동갱신 정보입니다') " +
+                                $" ON DUPLICATE KEY UPDATE con_time = VALUES(con_time), text_data = VALUES(text_data)";
+
+                GlobalVariable.Instance().ExecuteQuery(query);
+
+            }
+            catch (Exception ex)
+            {
+                LogFile.WriteLog(ex.ToString());
+            }
+        }
+            #endregion
 
         private void _statusTimer_Tick(object sender, EventArgs e)
         {
