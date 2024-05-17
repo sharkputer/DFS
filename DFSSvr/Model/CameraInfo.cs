@@ -1,4 +1,5 @@
-﻿using DFSSvr.Web;
+﻿using DFSSvr.ViewModel;
+using DFSSvr.Web;
 using IctSkCommon;
 using IctSkCommon.Utils;
 using Newtonsoft.Json.Linq;
@@ -656,11 +657,15 @@ namespace DFSSvr.Model
             String strQuery = $"INSERT INTO tb_dfs_lpr_log(id, site_id, device_id, cam_ip, cam_name, car_number, detect_time, car_speed, back_path, lpr_path)" +
                 $" VALUES ('{strKey}', '{Site.SiteID}', {this.DBIdx}, '{this.IP}', " +
                 $"'{this.DevName}', '{recvData.LPRCarNum}', '{recvData.DetectTime.ToString("yyyy-MM-dd HH:mm:ss")}', " +
-                $"{recvData.CarSpeed}, '{recvData.BackImagePath}', '{recvData.LPRImagePath}');";
+                $"{recvData.CarSpeed}, '{recvData.BackImagePath}', '{recvData.LPRImagePath}');" +
+                $"INSERT INTO tb_device_status_cur(site_id, device_id, con_time, img_data, text_data , data_time)" +
+                $" VALUES ('{Site.SiteID}', {this.DBIdx}, '{recvData.DetectTime.ToString("yyyy-MM-dd HH:mm:ss")}', " +
+                $"'---', '{recvData.LPRCarNum}', '{recvData.DetectTime.ToString("yyyy-MM-dd HH:mm:ss")}') " +
+                $" ON DUPLICATE KEY UPDATE con_time = VALUES(con_time), img_data = VALUES(img_data), text_data = VALUES(text_data), data_time = VALUES(data_time)";
 
             int ret = GlobalVariable.Instance().ExecuteQuery(strQuery);
 
-            if(ret == 1)
+            if (ret == 1)
             {
                 LogFile.WriteLog($"({SiteID}) DB 업로드 성공 Query : \n{strQuery}");
             }
@@ -668,6 +673,10 @@ namespace DFSSvr.Model
             {
                 LogFile.WriteLog($"({SiteID}) DB 업로드 실패 Query : \n{strQuery}");
             }
+
+            MainWindowVM.ResetTimer(TimeSpan.FromSeconds(60));
+
+
         }
 
 
