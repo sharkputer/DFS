@@ -779,10 +779,8 @@ namespace DFSSvr
                             site.SiteName = reader["site_name"].ToString();
                             site.ServerId = reader["server_id"].ToString().ToInt();
                             site.SiteDesc = reader["site_desc"].ToString();
-
                             site.SigugunCode = reader["sigugun_cd"].ToString();
                             site.DongCode = reader["dong_cd"].ToString();
-
                             site.Title = "[" + site.SiteID + "] " + site.SiteName;
                             
                             LoadDFSDeviceInfo(site);

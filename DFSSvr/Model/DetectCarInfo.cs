@@ -16,6 +16,7 @@ namespace DFSSvr.Model
         public String LPRImagePath { set; get; }
         public DateTime DetectTime { set; get; }
         public String CarSpeed { set; get; }
+        public String ImgData { set; get; }
 
         public String Key { set; get; }
         //public USBLPRData LprData { set; get; }

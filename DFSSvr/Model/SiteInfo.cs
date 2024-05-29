@@ -1,4 +1,5 @@
-﻿using DFSSvr.Web;
+﻿using DFSSvr.ViewModel;
+using DFSSvr.Web;
 using IctSkCommon;
 using IctSkCommon.Utils;
 using Newtonsoft.Json.Linq;
@@ -32,6 +33,8 @@ namespace DFSSvr.Model
         public string AlertMsg { get; set; } = null;
 
         public Dictionary<object, string> AlertDictionary { get; set; } = new Dictionary<object, string>();
+
+        public static Dictionary<string, System.Threading.Timer> timers = new Dictionary<string, System.Threading.Timer>();
 
         private String _OperMsg;
         public String OperMsg
@@ -107,6 +110,44 @@ namespace DFSSvr.Model
                 Radar.Connect();
             }
         }
+
+        public void SiteTimer()
+        {
+            timers.Add(SiteID, new System.Threading.Timer(ContimeUpdateTimer_Tick, null, TimeSpan.FromSeconds(0), TimeSpan.FromSeconds(60)));
+        }
+
+        private void ContimeUpdateTimer_Tick(object sender)
+        {
+            ContimeUpdateTimer();
+        }
+
+        private void ContimeUpdateTimer()
+        {
+            int deviceId = GlobalVariable.Instance().DFSServer.IDx;
+            string conTime = (DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
+            string siteID = SiteID;
+
+            try
+            {
+                string query = $"INSERT INTO tb_device_status_cur(site_id, device_id, con_time )" +
+                                $" VALUES ('{siteID}', {deviceId}, '{conTime}') " +
+                                $" ON DUPLICATE KEY UPDATE con_time = VALUES(con_time)";
+
+                GlobalVariable.Instance().ExecuteQuery(query);
+            }
+            catch (Exception ex)
+            {
+                LogFile.WriteLog(ex.ToString());
+            }
+            
+        }
+
+        ////객체 발견시 타이머 리셋
+        //internal static void ResetTimer(TimeSpan newtime, string SiteID)
+        //{
+        //    timers[SiteID].Change(newtime, newtime);
+        //}
+
 
         public void UpdateStatus()
         {
@@ -190,7 +231,9 @@ namespace DFSSvr.Model
             }
             json[nameof(DeviceList)] = devicelists;
 
+            //확인
             json[nameof(CamInfo)] = CamInfo.Serialize();
+
             json[nameof(Radar)] = (Radar == null ? null : Radar.Serialize());
 
             return json;
