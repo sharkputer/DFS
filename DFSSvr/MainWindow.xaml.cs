@@ -2,6 +2,8 @@
 using DFSSvr.ViewModel;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -80,9 +82,16 @@ namespace DFSSvr
                 Test3(1);
             }
 
+
+            if (e.Key == Key.F10)
+            {
+                ;
+            }
+
+            //사이트 D0002 객체 검지
             if (e.Key == Key.F6)
             {
-                Test3(0);
+                Test4();
             }
         }
 
@@ -143,21 +152,37 @@ namespace DFSSvr
 
         private void Test3(int i)
         {
-            DetectCarInfo carInfo = new DetectCarInfo();
-            carInfo.LPRCarNum = "90가0706";
-            carInfo.BackImagePath = @"C:\share\DFSSvr\Result\2021_04_24\GS25 DFS\truck\2021_04_24_06_04_07_794_32_90가0706.jpg";
-            carInfo.DetectTime = DateTime.Now;
-            carInfo.CamName = "서초테스트1";
-            carInfo.CarSpeed = "31";
-            //SiteInfo siteInfo = new SiteInfo("D0001");
-            //siteInfo.SiteName = "테스트장소";
+            //DetectCarInfo carInfo = new DetectCarInfo();
+            //carInfo.LPRCarNum = "90가0706";
+            //carInfo.BackImagePath = @"C:\share\DFSSvr\Result\2021_04_24\GS25 DFS\truck\2021_04_24_06_04_07_794_32_90가0706.jpg";
+            //carInfo.DetectTime = DateTime.Now;
+            //carInfo.CamName = "서초테스트1";
+            //carInfo.CarSpeed = "31";
+            ////SiteInfo siteInfo = new SiteInfo("D0001");
+            ////siteInfo.SiteName = "테스트장소";
 
-            SiteInfo siteInfo = GlobalVariable.Instance().Sites[i];
+            //SiteInfo siteInfo = GlobalVariable.Instance().Sites[i];
 
-            if (siteInfo == null)
-                return;
+            //if (siteInfo == null)
+            //    return;
 
-            siteInfo.SendLEDData(carInfo);
+            //siteInfo.SendLEDData(carInfo);
         }
+
+        
+        private void Test4()
+        {
+            //CameraInfo cameraInfo = new CameraInfo();
+            //DetectCarInfo carInfo = new DetectCarInfo();
+            //carInfo.LPRCarNum = "xxx4574";
+            //carInfo.DetectTime = DateTime.Now;
+            //carInfo.CarSpeed = "25";
+            //carInfo.BackImagePath = "C:\\Users\\ictsk\\Desktop\\STA\\11.png";
+            //carInfo.LPRImagePath = "C:\\Users\\ictsk\\Desktop\\STA\\num.jfif";
+
+            //cameraInfo.InsertDB(carInfo);
+            //cameraInfo.StateUpdate(carInfo);
+        }
+
     }
 }

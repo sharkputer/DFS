@@ -5,6 +5,7 @@ using IctSkCommon.Utils;
 using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
+using System.Dynamic;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -96,6 +97,7 @@ namespace DFSSvr.Model
 
                 ClientSock.Connect();
             }
+
             else
                 return false;
 
@@ -407,7 +409,13 @@ namespace DFSSvr.Model
 
                 // DB Save
                 if (GlobalVariable.Instance().IsInsertDB)
-                    Task.Run(()=>InsertDB(carInfo));
+                {
+
+                    Task.Run(() => InsertDB(carInfo));
+                    // tb_device_info에 정보 업데이트
+                    Task.Run(() => StateUpdate(carInfo));
+                    
+                }
 
                 // 제주 화물차 운행제한
                 if (GlobalVariable.Instance().IsTruckCheck && 
@@ -646,22 +654,40 @@ namespace DFSSvr.Model
             return Result;
         }
 
+        public void StateUpdate(DetectCarInfo recvData)
+        {
+            Byte[] imgData = GlobalVariable.Instance().IsUseNotDetectCar ? File.ReadAllBytes(GlobalVariable.UseNotDetectCarImagePath) : File.ReadAllBytes(recvData.BackImagePath);
+            String strEncode = Convert.ToBase64String(imgData);
+
+            String strQuery =
+                $"INSERT INTO tb_device_status_cur(site_id, device_id, con_time, img_data, text_data , data_time)" +
+                $" VALUES ('{Site.SiteID}', {this.DBIdx}, '{recvData.DetectTime.ToString("yyyy-MM-dd HH:mm:ss")}', " +
+                $"'{strEncode}', '{recvData.LPRCarNum}', '{recvData.DetectTime.ToString("yyyy-MM-dd HH:mm:ss")}') " +
+                $" ON DUPLICATE KEY UPDATE con_time = VALUES(con_time), img_data = VALUES(img_data), text_data = VALUES(text_data), data_time = VALUES(data_time)";
+
+            int ret = GlobalVariable.Instance().ExecuteQuery(strQuery);
+
+            if (ret == 1 || ret == 2)
+            {
+                LogFile.WriteLog($"({SiteID}) DB 업로드 성공 Query : \n{strQuery}");
+            }
+            else
+            {
+                LogFile.WriteLog($"({SiteID}) DB 업로드 실패 Query : \n{strQuery}");
+            }
+        }
+
         public void InsertDB(DetectCarInfo recvData)
         {
             String strFileBack = recvData.BackImagePath.Replace(@"\", @"\\");
             String strFileLPR = recvData.LPRImagePath.Replace(@"\", @"\\");
-
             String strKey = DateTime.Now.ToString("yyyyyMMddHHmmssfff");
             recvData.Key = strKey;
 
             String strQuery = $"INSERT INTO tb_dfs_lpr_log(id, site_id, device_id, cam_ip, cam_name, car_number, detect_time, car_speed, back_path, lpr_path)" +
                 $" VALUES ('{strKey}', '{Site.SiteID}', {this.DBIdx}, '{this.IP}', " +
                 $"'{this.DevName}', '{recvData.LPRCarNum}', '{recvData.DetectTime.ToString("yyyy-MM-dd HH:mm:ss")}', " +
-                $"{recvData.CarSpeed}, '{recvData.BackImagePath}', '{recvData.LPRImagePath}');" +
-                $"INSERT INTO tb_device_status_cur(site_id, device_id, con_time, img_data, text_data , data_time)" +
-                $" VALUES ('{Site.SiteID}', {this.DBIdx}, '{recvData.DetectTime.ToString("yyyy-MM-dd HH:mm:ss")}', " +
-                $"'---', '{recvData.LPRCarNum}', '{recvData.DetectTime.ToString("yyyy-MM-dd HH:mm:ss")}') " +
-                $" ON DUPLICATE KEY UPDATE con_time = VALUES(con_time), img_data = VALUES(img_data), text_data = VALUES(text_data), data_time = VALUES(data_time)";
+                $"{recvData.CarSpeed}, '{recvData.BackImagePath}', '{recvData.LPRImagePath}');";
 
             int ret = GlobalVariable.Instance().ExecuteQuery(strQuery);
 
@@ -673,10 +699,6 @@ namespace DFSSvr.Model
             {
                 LogFile.WriteLog($"({SiteID}) DB 업로드 실패 Query : \n{strQuery}");
             }
-
-            MainWindowVM.ResetTimer(TimeSpan.FromSeconds(60));
-
-
         }
 
 
