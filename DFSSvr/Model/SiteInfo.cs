@@ -123,23 +123,29 @@ namespace DFSSvr.Model
 
         private void ContimeUpdateTimer()
         {
-            int deviceId = GlobalVariable.Instance().DFSServer.IDx;
-            string conTime = (DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
-            string siteID = SiteID;
-
-            try
+            if (CamInfo != null && IctSkUtils.SendPing(CamInfo.IP) == true)
             {
-                string query = $"INSERT INTO tb_device_status_cur(site_id, device_id, con_time )" +
-                                $" VALUES ('{siteID}', {deviceId}, '{conTime}') " +
-                                $" ON DUPLICATE KEY UPDATE con_time = VALUES(con_time)";
+                int deviceId = CamInfo.DBIdx;
+                string conTime = (DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
+                string siteID = SiteID;
 
-                GlobalVariable.Instance().ExecuteQuery(query);
+                try
+                {
+                    string query = $"INSERT INTO tb_device_status_cur(site_id, device_id, con_time )" +
+                                    $" VALUES ('{siteID}', {deviceId}, '{conTime}') " +
+                                    $" ON DUPLICATE KEY UPDATE con_time = VALUES(con_time)";
+
+                    GlobalVariable.Instance().ExecuteQuery(query);
+                }
+                catch (Exception ex)
+                {
+                    LogFile.WriteLog(ex.ToString());
+                }
             }
-            catch (Exception ex)
+            else
             {
-                LogFile.WriteLog(ex.ToString());
+                // 데이터 저장 X
             }
-            
         }
 
         ////객체 발견시 타이머 리셋
